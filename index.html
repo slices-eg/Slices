@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slice - ENJOY EVERY BITE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{cairo:['Cairo','sans-serif']}}}}</script>
+<style>
+*{font-family:'Cairo',sans-serif;}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(185,28,28,.4)}50%{box-shadow:0 0 45px rgba(185,28,28,.9)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes bounce-soft{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes card-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes modal-in{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes panel-in{from{right:-100%}to{right:0}}
+@keyframes badge-pop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes bar-glow{0%,100%{box-shadow:0 -4px 30px rgba(185,28,28,.15)}50%{box-shadow:0 -4px 50px rgba(185,28,28,.4)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scale-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+.animate-float{animation:float 3s ease-in-out infinite}
+.animate-pulse-glow{animation:pulse-glow 2s ease-in-out infinite}
+.animate-marquee{animation:marquee 25s linear infinite}
+.animate-card{animation:card-in .5s ease-out forwards}
+.badge-pop{animation:badge-pop .35s ease}
+
+.shimmer-text{background:linear-gradient(90deg,#fff,#fca5a5,#fff);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite}
+.hero-overlay{background:linear-gradient(to bottom,rgba(0,0,0,.75) 0%,rgba(0,0,0,.45) 40%,rgba(0,0,0,.88) 100%)}
+.glass{background:rgba(255,255,255,.05);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1)}
+.glass-dark{background:rgba(0,0,0,.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
+
+/* CARDS */
+.menu-card{transition:all .35s cubic-bezier(.4,0,.2,1);border:1px solid rgba(255,255,255,.07)}
+.menu-card:hover{transform:translateY(-5px);border-color:rgba(185,28,28,.5);box-shadow:0 20px 40px -12px rgba(185,28,28,.25)}
+
+/* NAV */
+.category-btn{transition:all .3s;position:relative;white-space:nowrap}
+.category-btn.active{background:linear-gradient(135deg,#b91c1c,#7f1d1d);color:#fff;box-shadow:0 4px 15px rgba(185,28,28,.4)}
+.cat-count{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;border-radius:9px;background:#b91c1c;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.category-btn.active .cat-count{background:#fff;color:#b91c1c}
+
+/* BADGE */
+.badge-hot{position:absolute;top:-8px;right:-8px;background:linear-gradient(135deg,#dc2626,#991b1b);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:10}
+
+/* SEARCH */
+.search-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:all .3s}
+.search-box:focus-within{border-color:rgba(185,28,28,.5);background:rgba(255,255,255,.07);box-shadow:0 0 20px rgba(185,28,28,.1)}
+
+/* SECTION TITLE */
+.section-title{display:inline-flex;align-items:center;gap:10px;padding:6px 20px 6px 16px;background:linear-gradient(90deg,#7f1d1d,transparent);border-right:3px solid #b91c1c;border-radius:0 8px 8px 0;margin-bottom:20px}
+
+/* PIZZA PRICES */
+.pizza-prices{display:flex;gap:10px;align-items:flex-end}
+
+/* IMG */
+.img-wrap{background:linear-gradient(135deg,#1a1a1a,#111);position:relative;overflow:hidden}
+.img-wrap img{opacity:0;transition:opacity .5s ease}
+.img-wrap img.loaded{opacity:1}
+
+/* TOAST */
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;transition:all .3s ease;z-index:9999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SCROLL PROGRESS */
+#scroll-progress{position:fixed;top:0;left:0;height:3px;z-index:9999;background:linear-gradient(90deg,#b91c1c,#ef4444);transition:width .1s linear;box-shadow:0 0 8px rgba(185,28,28,.6)}
+
+/* CART PANEL */
+#cart-panel{position:fixed;top:0;right:-100%;bottom:0;width:100%;max-width:390px;z-index:200;background:rgba(8,8,8,.98);backdrop-filter:blur(24px);border-left:1px solid rgba(255,255,255,.08);transition:right .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+#cart-panel.open{right:0}
+#cart-overlay{position:fixed;inset:0;z-index:199;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+#cart-overlay.show{opacity:1;pointer-events:auto}
+
+/* CART BAR */
+#cart-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;padding:10px 16px;display:flex;align-items:center;justify-content:center;background:rgba(8,8,8,.88);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.06);transition:all .4s cubic-bezier(.4,0,.2,1)}
+#cart-bar.has-items{background:rgba(8,8,8,.97);border-top:1px solid rgba(185,28,28,.4);padding:12px 16px;animation:bar-glow 2.5s ease-in-out infinite}
+#cart-bar-empty{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.2);font-size:13px;font-weight:700;cursor:pointer;transition:all .3s;padding:4px 16px;border-radius:12px}
+#cart-bar-empty:hover{color:rgba(255,255,255,.45);background:rgba(255,255,255,.04)}
+#cart-bar-filled{display:none;align-items:center;justify-content:space-between;gap:12px;width:100%}
+#cart-bar.has-items #cart-bar-empty{display:none}
+#cart-bar.has-items #cart-bar-filled{display:flex}
+
+/* NAV CART */
+.nav-cart-btn{position:relative;background:rgba(185,28,28,.15);border:1px solid rgba(185,28,28,.3);transition:all .3s}
+.nav-cart-btn:hover{background:rgba(185,28,28,.3)}
+.nav-cart-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#b91c1c;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px}
+.nav-cart-badge.show{display:flex;animation:badge-pop .35s ease}
+
+/* SIZE MODAL */
+#size-modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center}
+#size-modal.open{display:flex}
+#size-modal-box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:modal-in .3s ease-out forwards;width:calc(100% - 40px);max-width:360px}
+#size-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px)}
+
+/* BACK TOP */
+#back-top{position:fixed;bottom:85px;right:16px;z-index:90;width:42px;height:42px;border-radius:50%;background:rgba(185,28,28,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;box-shadow:0 4px 15px rgba(185,28,28,.3)}
+#back-top.show{display:flex}
+#back-top:hover{background:#b91c1c;transform:translateY(-3px)}
+
+/* SECTION VISIBILITY */
+.menu-section{transition:opacity .3s,transform .3s}
+.menu-section.hidden-section{opacity:0;height:0;overflow:hidden;margin:0;padding:0;pointer-events:none}
+.menu-section.visible-section{opacity:1}
+
+/* NO RESULTS */
+#no-results{display:none;text-align:center;padding:60px 20px}
+#no-results.show{display:block}
+
+/* SIZE BTNS */
+.size-btn{transition:all .25s;border:2px solid rgba(255,255,255,.1)}
+.size-btn:hover{border-color:#b91c1c;background:rgba(185,28,28,.15)}
+.size-btn.selected{border-color:#b91c1c;background:rgba(185,28,28,.25)}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,#1a1a1a 25%,#222 50%,#1a1a1a 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+
+@media(max-width:640px){
+  .grid-menu{grid-template-columns:1fr 1fr!important;gap:12px!important}
+  #cart-panel{max-width:100%}
+  #back-top{bottom:80px;right:12px}
+}
+</style>
+</head>
+<body class="bg-[#080808] text-white overflow-x-hidden">
+
+<!-- ═══ SCROLL PROGRESS ═══ -->
+<div id="scroll-progress" style="width:0%"></div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast" class="toast glass-dark rounded-2xl px-5 py-3 text-sm font-bold text-white flex items-center gap-2 shadow-2xl">
+  <span id="toast-icon" style="font-size:16px">✓</span>
+  <span id="toast-msg">تم!</span>
+</div>
+
+<!-- ═══ SIZE MODAL ═══ -->
+<div id="size-modal">
+  <div id="size-overlay" onclick="closeSize()"></div>
+  <div id="size-modal-box" class="glass-dark rounded-3xl p-6 relative z-10">
+    <h3 class="text-lg font-black text-white mb-1" id="size-item-name">بيتزا</h3>
+    <p class="text-neutral-500 text-xs mb-5">اختار المقاس المناسب</p>
+    <div class="flex gap-3 mb-6">
+      <button class="size-btn flex-1 rounded-2xl py-4 text-center cursor-pointer" id="size-m-btn" onclick="selectSize('M')">
+        <div class="text-red-400 font-black text-2xl">M</div>
+        <div class="text-white font-black text-lg" id="price-m">0</div>
+        <div class="text-neutral-500 text-xs">ج.م</div>
+        <div class="text-neutral-400 text-[10px] mt-1">Medium</div>
+      </button>
+      <button class="size-btn flex-1 rounded-2xl py-4 text-center cursor-pointer" id="size-l-btn" onclick="selectSize('L')">
+        <div class="text-yellow-400 font-black text-2xl">L</div>
+        <div class="text-white font-black text-lg" id="price-l">0</div>
+        <div class="text-neutral-500 text-xs">ج.م</div>
+        <div class="text-neutral-400 text-[10px] mt-1">Large</div>
+      </button>
+    </div>
+    <button onclick="confirmSize()" class="w-full bg-gradient-to-r from-red-700 to-red-800 text-white font-black py-3.5 rounded-2xl hover:from-red-600 hover:to-red-700 transition-all">
+      أضف للسلة 🛒
+    </button>
+    <button onclick="closeSize()" class="w-full mt-2 text-neutral-500 hover:text-white transition-colors text-sm py-2">إلغاء</button>
+  </div>
+</div>
+
+<!-- ═══ CART OVERLAY + PANEL ═══ -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-panel">
+  <div class="flex items-center justify-between p-5 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <span class="text-xl">🛒</span>
+      <h3 class="text-lg font-black">سلة الطلبات</h3>
+      <span id="panel-count" class="bg-red-700 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+    </div>
+    <button onclick="closeCart()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all">✕</button>
+  </div>
+  <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+    <div id="cart-empty" class="text-center py-16">
+      <span class="text-5xl mb-4 block">🍽️</span>
+      <p class="text-neutral-500 font-bold">السلة فاضية</p>
+      <p class="text-neutral-600 text-xs mt-1">اختار من المنيو وهنضيفها هنا</p>
+    </div>
+  </div>
+  <div id="cart-footer" class="p-5 border-t border-white/10" style="display:none">
+    <div class="flex items-center justify-between mb-1">
+      <span class="text-neutral-400 text-sm font-bold">إجمالي الأصناف</span>
+      <span id="cart-items-count" class="text-neutral-400 text-sm font-bold">0 صنف</span>
+    </div>
+    <div class="flex items-center justify-between mb-4">
+      <span class="text-white font-black">الإجمالي</span>
+      <span id="cart-total" class="text-2xl font-black text-red-500">0 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span>
+    </div>
+    <button onclick="sendOrder()" class="w-full bg-gradient-to-r from-green-700 to-green-800 text-white font-black py-3.5 rounded-2xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-green-900/40">
+      <span>💬</span><span>إرسال الطلب على واتساب</span>
+    </button>
+    <button onclick="confirmClear()" class="w-full mt-2 bg-white/5 text-neutral-400 hover:text-red-400 hover:bg-red-700/10 font-bold py-2.5 rounded-2xl transition-all text-sm">تفريغ السلة</button>
+  </div>
+</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+  <div class="absolute inset-0">
+    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1920&q=80" alt="bg" class="w-full h-full object-cover">
+    <div class="hero-overlay absolute inset-0"></div>
+  </div>
+  <div class="absolute top-16 left-8 w-40 h-40 bg-red-700/10 rounded-full blur-3xl animate-float"></div>
+  <div class="absolute bottom-16 right-8 w-48 h-48 bg-red-700/10 rounded-full blur-3xl animate-float" style="animation-delay:1.2s"></div>
+  <div class="relative z-10 text-center px-4 max-w-3xl mx-auto" style="animation:scale-in .7s ease-out forwards">
+    <div class="mb-6">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-red-700 to-red-900 shadow-2xl animate-pulse-glow">
+        <span class="text-3xl font-black">S</span>
+      </div>
+    </div>
+    <h1 class="text-8xl md:text-[120px] font-black mb-3 tracking-tight leading-none"><span class="shimmer-text">SLICE</span></h1>
+    <p class="text-red-400 text-base font-bold tracking-[.35em] uppercase mb-5">ENJOY EVERY BITE</p>
+    <p class="text-neutral-400 text-base max-w-lg mx-auto mb-8">ألذ ساندوتشات وكريب وبيتزا ووجبات طازجة تصل لعندك بحب ❤️</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="#menu" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-700 to-red-800 text-white font-bold px-8 py-4 rounded-full hover:from-red-600 hover:to-red-700 transition-all shadow-lg shadow-red-800/40 text-base">🍕 تصفح المنيو</a>
+      <a href="tel:01090595663" class="inline-flex items-center justify-center gap-2 glass text-white font-bold px-8 py-4 rounded-full hover:bg-white/10 transition-all text-base">📞 اطلب الآن</a>
+    </div>
+    <div class="absolute bottom-12 left-1/2 -translate-x-1/2 text-neutral-500 text-xs flex flex-col items-center gap-1" style="animation:bounce-soft 2s ease-in-out infinite">
+      <span>اسكرول</span><span>↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="bg-gradient-to-r from-red-900 via-red-700 to-red-900 py-3 overflow-hidden">
+  <div class="flex whitespace-nowrap w-max animate-marquee">
+    <span class="flex gap-10 px-4 text-white font-bold text-sm">
+      <span>🔥 ساندوتشات طازجة</span><span>★</span><span>🍕 بيتزا ساخنة</span><span>★</span><span>🫔 كريب شهي</span><span>★</span><span>🧇 وافل لذيذ</span><span>★</span><span>🚗 توصيل سريع</span><span>★</span><span>🍝 مكرونة إيطالية</span><span>★</span><span>🍗 وجبات متكاملة</span><span>★</span><span>🌯 رول تورتيلا</span><span>★</span>
+      <span>🔥 ساندوتشات طازجة</span><span>★</span><span>🍕 بيتزا ساخنة</span><span>★</span><span>🫔 كريب شهي</span><span>★</span><span>🧇 وافل لذيذ</span><span>★</span><span>🚗 توصيل سريع</span><span>★</span><span>🍝 مكرونة إيطالية</span><span>★</span><span>🍗 وجبات متكاملة</span><span>★</span><span>🌯 رول تورتيلا</span><span>★</span>
+    </span>
+  </div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav class="sticky top-0 z-50 glass border-b border-white/5 shadow-xl">
+  <div class="max-w-7xl mx-auto px-3">
+    <div class="flex items-center justify-between py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="text-lg font-black text-red-500">SLICE</span>
+        <span class="text-[10px] text-neutral-600 font-bold tracking-wider">MENU</span>
+      </div>
+      <button onclick="openCart()" class="nav-cart-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold text-red-400">
+        <span>🛒</span><span>السلة</span>
+        <span id="nav-cart-badge" class="nav-cart-badge">0</span>
+      </button>
+    </div>
+    <!-- Categories -->
+    <div class="flex gap-2 pb-2.5 overflow-x-auto no-scrollbar">
+      <button onclick="filter('all')" class="category-btn active px-4 py-2 rounded-full text-sm font-bold border border-white/10">الكل<span class="cat-count" id="count-all">0</span></button>
+      <button onclick="filter('sandwich')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🐔 ساندوتشات<span class="cat-count" id="count-sandwich">0</span></button>
+      <button onclick="filter('meat-sand')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🥩 برجر<span class="cat-count" id="count-meat-sand">0</span></button>
+      <button onclick="filter('rolls')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🌯 رول<span class="cat-count" id="count-rolls">0</span></button>
+      <button onclick="filter('crepe')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🫔 كريب<span class="cat-count" id="count-crepe">0</span></button>
+      <button onclick="filter('pizza')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🍕 بيتزا<span class="cat-count" id="count-pizza">0</span></button>
+      <button onclick="filter('pasta')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🍝 مكرونة<span class="cat-count" id="count-pasta">0</span></button>
+      <button onclick="filter('meals')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🍗 وجبات<span class="cat-count" id="count-meals">0</span></button>
+      <button onclick="filter('fattah')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🍚 فتة<span class="cat-count" id="count-fattah">0</span></button>
+      <button onclick="filter('waffle')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🧇 وافل<span class="cat-count" id="count-waffle">0</span></button>
+      <button onclick="filter('sides')" class="category-btn px-4 py-2 rounded-full text-sm font-bold bg-white/5 border border-white/10 text-neutral-300">🍟 إضافات<span class="cat-count" id="count-sides">0</span></button>
+    </div>
+    <!-- Search -->
+    <div class="pb-3 pt-0.5">
+      <div class="search-box flex items-center gap-2 rounded-xl px-4 py-2.5">
+        <span class="text-neutral-500 text-sm">🔍</span>
+        <input id="search-input" type="text" placeholder="ابحث في المنيو..." class="bg-transparent border-none outline-none text-white text-sm w-full placeholder-neutral-600" oninput="searchMenu(this.value)">
+        <span id="search-clear" onclick="clearSearch()" style="display:none" class="text-neutral-600 hover:text-white cursor-pointer text-sm transition-colors">✕</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ MENU MAIN ═══════════════ -->
+<main id="menu" class="min-h-screen py-14 pb-28" style="background:linear-gradient(180deg,#080808,#0f0f0f,#080808)">
+<div class="max-w-7xl mx-auto px-4">
+
+  <div class="text-center mb-14">
+    <span class="text-red-500 text-xs font-bold tracking-[.3em] uppercase">Our Menu</span>
+    <h2 class="text-4xl md:text-5xl font-black mt-2 mb-3">منيوهاتنا الشهية</h2>
+    <p class="text-neutral-500">اختار اللي يعجبك وهنوصلهولك طازه وسخن لحد عندك</p>
+  </div>
+
+  <div id="no-results">
+    <span class="text-6xl mb-4 block">🔍</span>
+    <p class="text-neutral-400 font-bold text-lg">مفيش نتائج</p>
+    <p class="text-neutral-600 text-sm mt-1">جرب تبحث بكلمة تانية</p>
+  </div>
+
+  <!-- helper macro: card(cat, name, desc, price, img, badge='') -->
+
+  <!-- ══════════════ SANDWICH CHICKEN ══════════════ -->
+  <div id="section-sandwich" class="menu-section mb-14 visible-section" data-section="sandwich">
+    <div class="section-title"><span class="text-lg">🐔</span><h3 class="text-xl font-black text-white">ساندوتشات فراخ</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sandwich" data-name="فرايد أوريجينال">
+        <div class="badge-hot">🔥</div>
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80" alt="فرايد أوريجينال" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Sandwich</p><h4 class="font-black text-white text-sm mb-1">فرايد أوريجينال</h4><p class="text-neutral-500 text-[10px] mb-3">فرايد - تركي مدخن - سليز شيدر - صوص برجر - حلقات بصل</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">125 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('فرايد أوريجينال',125)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sandwich" data-name="فرايد رانش">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=80" alt="فرايد رانش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Sandwich</p><h4 class="font-black text-white text-sm mb-1">فرايد رانش</h4><p class="text-neutral-500 text-[10px] mb-3">فرايد - صوص رانش - موتزريلا ستيكس - حلقات بصل</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">130 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('فرايد رانش',130)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sandwich" data-name="زنجر">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=500&q=80" alt="زنجر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Sandwich</p><h4 class="font-black text-white text-sm mb-1">زنجر</h4><p class="text-neutral-500 text-[10px] mb-3">زنجر - صوص رانش - موتزريلا ستيكس - حلقات بصل</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">130 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('زنجر',130)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sandwich" data-name="برجر فراخ">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80" alt="برجر فراخ" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Sandwich</p><h4 class="font-black text-white text-sm mb-1">برجر فراخ</h4><p class="text-neutral-500 text-[10px] mb-3">برجر فراخ - صوص برجر - تركي مدخن - سليز شيدر</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">105 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('برجر فراخ',105)" class="btn-add">+</button></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ BURGER MEAT ══════════════ -->
+  <div id="section-meat-sand" class="menu-section mb-14 visible-section" data-section="meat-sand">
+    <div class="section-title"><span class="text-lg">🥩</span><h3 class="text-xl font-black text-white">برجر لحمة</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meat-sand" data-name="برجر سماش">
+        <div class="badge-hot">⭐</div>
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=500&q=80" alt="برجر سماش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Burger</p><h4 class="font-black text-white text-sm mb-1">برجر سماش</h4><p class="text-neutral-500 text-[10px] mb-3">لحم بقري - صوص باربيكيو - سليز شيدر</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">120 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('برجر سماش',120)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meat-sand" data-name="برجر سموكي سماش">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=500&q=80" alt="برجر سموكي سماش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Burger</p><h4 class="font-black text-white text-sm mb-1">برجر سموكي سماش</h4><p class="text-neutral-500 text-[10px] mb-3">لحم بقري - حلقات بصل - موتزريلا ستيكس - صوص باربيكيو</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">130 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('برجر سموكي سماش',130)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meat-sand" data-name="برجر بيف">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500&q=80" alt="برجر بيف" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Burger</p><h4 class="font-black text-white text-sm mb-1">برجر بيف</h4><p class="text-neutral-500 text-[10px] mb-3">لحم بقري - صوص برجر - سليز شيدر - طماطم - بصل فريش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">120 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('برجر بيف',120)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meat-sand" data-name="برجر أوريجينال بيف">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1550317138-10000687a72b?w=500&q=80" alt="برجر أوريجينال بيف" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Burger</p><h4 class="font-black text-white text-sm mb-1">برجر أوريجينال بيف</h4><p class="text-neutral-500 text-[10px] mb-3">لحم بقري - صوص برجر - بصل مكرمل - مشروم</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">135 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('برجر أوريجينال بيف',135)" class="btn-add">+</button></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ ROLLS ══════════════ -->
+  <div id="section-rolls" class="menu-section mb-14 visible-section" data-section="rolls">
+    <div class="section-title"><span class="text-lg">🌯</span><h3 class="text-xl font-black text-white">رول تورتيلا</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="rolls" data-name="رول ميكس جبن">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1542574621-e088a4464f7e?w=500&q=80" alt="رول ميكس جبن" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Tortilla Roll</p><h4 class="font-black text-white text-sm mb-1">رول ميكس جبن</h4><p class="text-neutral-500 text-[10px] mb-3">ميكس جبن - خيار مخلل - خس</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">70 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('رول ميكس جبن',70)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="rolls" data-name="رول بطاطس">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500&q=80" alt="رول بطاطس" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Tortilla Roll</p><h4 class="font-black text-white text-sm mb-1">رول بطاطس</h4><p class="text-neutral-500 text-[10px] mb-3">بطاطس - موتزريلا - خيار مخلل - خس</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">50 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('رول بطاطس',50)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="rolls" data-name="رول كرسبي">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1625765774187-990fdff42b16?w=500&q=80" alt="رول كرسبي" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Tortilla Roll</p><h4 class="font-black text-white text-sm mb-1">رول كرسبي</h4><p class="text-neutral-500 text-[10px] mb-3">كرسبي - موتزريلا - خيار مخلل - خس</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">100 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('رول كرسبي',100)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="rolls" data-name="رول كوردن بلو">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1561651823-34feb02250e4?w=500&q=80" alt="رول كوردن بلو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Tortilla Roll</p><h4 class="font-black text-white text-sm mb-1">رول كوردن بلو</h4><p class="text-neutral-500 text-[10px] mb-3">بانيه فريش - موتزريلا - بسطرمة</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">105 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('رول كوردن بلو',105)" class="btn-add">+</button></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ CREPE ══════════════ -->
+  <div id="section-crepe" class="menu-section mb-14 visible-section" data-section="crepe">
+    <div class="section-title"><span class="text-lg">🫔</span><h3 class="text-xl font-black text-white">كريب</h3></div>
+
+    <p class="text-neutral-600 text-[10px] font-bold tracking-widest uppercase mb-3">🐔 فراخ</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu mb-6">
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب كرانشي">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1519676867240-f03562e64548?w=500&q=80" alt="كريب كرانشي" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب كرانشي</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ كرانشي - موتزريلا - صوص</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">110 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب كرانشي',110)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب سوبر كرانشي">
+        <div class="badge-hot">⭐</div>
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1598103442097-8b74394b95c3?w=500&q=80" alt="كريب سوبر كرانشي" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب سوبر كرانشي</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ - فلوريا - صوص بلو</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">120 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب سوبر كرانشي',120)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب بانيه">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=500&q=80" alt="كريب بانيه" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب بانيه</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ بانيه - صوص - موتزريلا</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">85 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب بانيه',85)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب شيش">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=500&q=80" alt="كريب شيش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب شيش</h4><p class="text-neutral-500 text-[10px] mb-3">شيش فراخ مشوي - موتزريلا - صوص</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">100 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب شيش',100)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب كوردن بلو">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1574484284002-952d92456975?w=500&q=80" alt="كريب كوردن بلو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب كوردن بلو</h4><p class="text-neutral-500 text-[10px] mb-3">أليكا - ساتان - مدخن</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">125 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب كوردن بلو',125)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب زنجر">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=500&q=80" alt="كريب زنجر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب زنجر</h4><p class="text-neutral-500 text-[10px] mb-3">زنجر مقرمش - موتزريلا - صوص</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">125 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب زنجر',125)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب فرايد تشيكن">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80" alt="كريب فرايد تشيكن" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب فرايد تشيكن</h4><p class="text-neutral-500 text-[10px] mb-3">فرايد تشيكن - موتزريلا - صوص</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">120 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب فرايد تشيكن',120)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب يانيه فريش">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&q=80" alt="كريب يانيه فريش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب يانيه فريش</h4><p class="text-neutral-500 text-[10px] mb-3">بانيه فريش - موتزريلا - صوص فريش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">115 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب يانيه فريش',115)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب فاهيتا فراخ">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=500&q=80" alt="كريب فاهيتا فراخ" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب فاهيتا فراخ</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ فاهيتا - فلفل ألوان - صوص</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">125 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب فاهيتا فراخ',125)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب Storm">
+        <div class="badge-hot">🌪️</div>
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80" alt="كريب Storm" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب Storm</h4><p class="text-neutral-500 text-[10px] mb-3">الكريب الأقوى بمقادير مذهلة</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">130 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب Storm',130)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب Slice">
+        <div class="badge-hot">🏆</div>
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80" alt="كريب Slice" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب Slice</h4><p class="text-neutral-500 text-[10px] mb-3">الكريب الخاص بنا بالطعم الأصلي</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">130 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب Slice',130)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب مايتي زنجر">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1482012792084-a0c3725f289f?w=500&q=80" alt="كريب مايتي زنجر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب مايتي زنجر</h4><p class="text-neutral-500 text-[10px] mb-3">زنجر ضخم - موتزريلا - صوص رانش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">130 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب مايتي زنجر',130)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب فراي داي مدخن">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=500&q=80" alt="كريب فراي داي مدخن" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب فراي داي مدخن</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ مدخن - موتزريلا - صوص</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">125 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب فراي داي مدخن',125)" class="btn-add">+</button></div></div>
+      </div>
+
+    </div>
+
+    <p class="text-neutral-600 text-[10px] font-bold tracking-widest uppercase mb-3 mt-2">🥩 لحوم</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب كفتة ع الفحم">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1544025162-d76538579e09?w=500&q=80" alt="كريب كفتة" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب كفتة ع الفحم</h4><p class="text-neutral-500 text-[10px] mb-3">كفتة مشوية على الفحم</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">85 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب كفتة ع الفحم',85)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب ميكس لحوم">
+        <div class="badge-hot">🥩</div>
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=500&q=80" alt="كريب ميكس لحوم" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب ميكس لحوم</h4><p class="text-neutral-500 text-[10px] mb-3">سوسويس - رام - شانك - صوص + مايو</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">115 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب ميكس لحوم',115)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب برجر">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1572441713132-c542fc4fe282?w=500&q=80" alt="كريب برجر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب برجر</h4><p class="text-neutral-500 text-[10px] mb-3">برجر لحم - صوص - موتزريلا</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">105 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب برجر',105)" class="btn-add">+</button></div></div>
+      </div>
+
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="crepe" data-name="كريب برجر سليز">
+        <div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1550317138-10000687a72b?w=500&q=80" alt="كريب برجر سليز" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div>
+        <div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Crepe</p><h4 class="font-black text-white text-sm mb-1">كريب برجر سليز</h4><p class="text-neutral-500 text-[10px] mb-3">مسطرمة - سلامي - ساتان - صوص + مايو</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">120 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كريب برجر سليز',120)" class="btn-add">+</button></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ PIZZA ══════════════ -->
+  <div id="section-pizza" class="menu-section mb-14 visible-section" data-section="pizza">
+    <div class="section-title"><span class="text-lg">🍕</span><h3 class="text-xl font-black text-white">بيتزا</h3></div>
+
+    <!-- Size note -->
+    <div class="glass rounded-xl px-5 py-3 mb-5 inline-flex items-center gap-4 text-sm">
+      <span class="text-red-400 font-black">M</span><span class="text-neutral-400 text-xs">Medium</span>
+      <span class="w-px h-4 bg-white/20"></span>
+      <span class="text-yellow-400 font-black">L</span><span class="text-neutral-400 text-xs">Large</span>
+      <span class="w-px h-4 bg-white/20"></span>
+      <span class="text-neutral-500 text-xs">اضغط + لاختيار المقاس</span>
+    </div>
+
+    <!-- Cheese -->
+    <p class="text-neutral-600 text-[10px] font-bold tracking-widest uppercase mb-3">🧀 جبن</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu mb-6">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا مارجريتا"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80" alt="مارجريتا" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Cheese Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا مارجريتا</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">120</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">140</div></div></div><button onclick="openSize('بيتزا مارجريتا',120,140)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا ميكس جبن"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1548369937-47519962c11a?w=500&q=80" alt="ميكس جبن" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Cheese Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا ميكس جبن</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">135</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">155</div></div></div><button onclick="openSize('بيتزا ميكس جبن',135,155)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا مشروم"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" alt="مشروم" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Cheese Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا مشروم</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">140</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">160</div></div></div><button onclick="openSize('بيتزا مشروم',140,160)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا تونة"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1528137871618-79d2761e3fd5?w=500&q=80" alt="تونة" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Cheese Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا تونة</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">140</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">160</div></div></div><button onclick="openSize('بيتزا تونة',140,160)" class="btn-add">+</button></div></div></div>
+    </div>
+
+    <!-- Chicken pizza -->
+    <p class="text-neutral-600 text-[10px] font-bold tracking-widest uppercase mb-3">🐔 فراخ</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu mb-6">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا فراخ"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&q=80" alt="فراخ" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا فراخ</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">135</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">155</div></div></div><button onclick="openSize('بيتزا فراخ',135,155)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا شيش"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=500&q=80" alt="شيش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا شيش</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">140</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">160</div></div></div><button onclick="openSize('بيتزا شيش',140,160)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا تشيكن باربيكيو"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=500&q=80" alt="باربيكيو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا تشيكن باربيكيو</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">140</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">160</div></div></div><button onclick="openSize('بيتزا تشيكن باربيكيو',140,160)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا تشيكن رانش"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500&q=80" alt="رانش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا تشيكن رانش</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">145</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">165</div></div></div><button onclick="openSize('بيتزا تشيكن رانش',145,165)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا كرانشي"><div class="badge-hot">🔥</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=500&q=80" alt="كرانشي" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا كرانشي</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">150</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">170</div></div></div><button onclick="openSize('بيتزا كرانشي',150,170)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا كوكتيل فراخ"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&q=80" alt="كوكتيل فراخ" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا كوكتيل فراخ</h4><p class="text-neutral-500 text-[10px]">فراخ - ترلي كرلي + مايو</p><div class="flex items-center justify-between mt-1"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">145</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">165</div></div></div><button onclick="openSize('بيتزا كوكتيل فراخ',145,165)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا Slice"><div class="badge-hot">🏆</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80" alt="Slice" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا Slice</h4><p class="text-neutral-500 text-[10px]">فراخ مشوية + مشروم + ميكس جبن</p><div class="flex items-center justify-between mt-1"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">150</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">170</div></div></div><button onclick="openSize('بيتزا Slice',150,170)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا فور سيزون فراخ"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" alt="فور سيزون" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-90" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Chicken Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا فور سيزون فراخ</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">145</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">165</div></div></div><button onclick="openSize('بيتزا فور سيزون فراخ',145,165)" class="btn-add">+</button></div></div></div>
+    </div>
+
+    <!-- Meat pizza -->
+    <p class="text-neutral-600 text-[10px] font-bold tracking-widest uppercase mb-3">🥩 لحوم</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu mb-6">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا سوسيس"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500&q=80" alt="سوسيس" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا سوسيس</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">120</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">140</div></div></div><button onclick="openSize('بيتزا سوسيس',120,140)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا سلامي"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500&q=80" alt="سلامي" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-90" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا سلامي</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">140</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">—</div></div></div><button onclick="addToCart('بيتزا سلامي (M)',140)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا مسطرمة"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=500&q=80" alt="مسطرمة" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا مسطرمة</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">135</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">155</div></div></div><button onclick="openSize('بيتزا مسطرمة',135,155)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا سجق بلدي"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=500&q=80" alt="سجق" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-90" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا سجق بلدي</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">100</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">130</div></div></div><button onclick="openSize('بيتزا سجق بلدي',100,130)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا Mix Royal"><div class="badge-hot">🌟</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1548369937-47519962c11a?w=500&q=80" alt="Mix Royal" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا Mix Royal</h4><p class="text-neutral-500 text-[10px]">ميكس اسكندر - كاري - بسطرمة</p><div class="flex items-center justify-between mt-1"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">140</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">160</div></div></div><button onclick="openSize('بيتزا Mix Royal',140,160)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا لحوم مدخنة"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500&q=80" alt="لحوم مدخنة" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-75" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا لحوم مدخنة</h4><p class="text-neutral-500 text-[10px]">سلامي - بسطرمة - ترلي</p><div class="flex items-center justify-between mt-1"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">155</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">—</div></div></div><button onclick="addToCart('بيتزا لحوم مدخنة (M)',155)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا كوكتيل لحوم"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80" alt="كوكتيل لحوم" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-90" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا كوكتيل لحوم</h4><p class="text-neutral-500 text-[10px]">فراخ - مسطرمة - موسيلا</p><div class="flex items-center justify-between mt-1"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">145</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">165</div></div></div><button onclick="openSize('بيتزا كوكتيل لحوم',145,165)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا فور سيزون لحوم"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" alt="فور سيزون" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-75" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meat Pizza</p><h4 class="font-black text-white text-sm mb-2">بيتزا فور سيزون لحوم</h4><div class="flex items-center justify-between"><div class="pizza-prices"><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">145</div></div><div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">165</div></div></div><button onclick="openSize('بيتزا فور سيزون لحوم',145,165)" class="btn-add">+</button></div></div></div>
+    </div>
+
+    <!-- Double -->
+    <p class="text-neutral-600 text-[10px] font-bold tracking-widest uppercase mb-3">💥 Double</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا Double Melt" style="border:1px solid rgba(185,28,28,.35)"><div class="badge-hot">💥</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&q=80" alt="Double melt" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div><div class="absolute top-3 left-3 bg-red-700 text-white text-[9px] font-black px-2 py-0.5 rounded-full">DOUBLE</div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Double Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا Double Melt</h4><p class="text-neutral-500 text-[10px] mb-3">برجر - سوسويس - مسطرمة - مشروم</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">250 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بيتزا Double Melt',250)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pizza" data-name="بيتزا Volcano" style="border:1px solid rgba(185,28,28,.35)"><div class="badge-hot">🌋</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500&q=80" alt="Volcano" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-75" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div><div class="absolute top-3 left-3 bg-red-700 text-white text-[9px] font-black px-2 py-0.5 rounded-full">DOUBLE</div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Double Pizza</p><h4 class="font-black text-white text-sm mb-1">بيتزا Volcano</h4><p class="text-neutral-500 text-[10px] mb-3">برجر بكراكر كسوي ميكس كريمي</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">230 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بيتزا Volcano',230)" class="btn-add">+</button></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PASTA ══════════════ -->
+  <div id="section-pasta" class="menu-section mb-14 visible-section" data-section="pasta">
+    <div class="section-title"><span class="text-lg">🍝</span><h3 class="text-xl font-black text-white">مكرونة</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pasta" data-name="الفريدو"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&q=80" alt="الفريدو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Pasta</p><h4 class="font-black text-white text-sm mb-1">الفريدو</h4><p class="text-neutral-500 text-[10px] mb-3">أوليت صوص - مشروم - جمبري</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">65 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('الفريدو',65)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pasta" data-name="الفريدو فراخ"><div class="badge-hot">⭐</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80" alt="الفريدو فراخ" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Pasta</p><h4 class="font-black text-white text-sm mb-1">الفريدو فراخ</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ - أوليت صوص - مشروم - جمبري</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">76 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('الفريدو فراخ',76)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pasta" data-name="بنا بيتزا"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500&q=80" alt="بنا بيتزا" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Pasta</p><h4 class="font-black text-white text-sm mb-1">بنا بيتزا</h4><p class="text-neutral-500 text-[10px] mb-3">فراخ - أسياخ - مسطرمة - فلفل ألوان</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">90 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بنا بيتزا',90)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pasta" data-name="بنا كواترو"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=500&q=80" alt="بنا كواترو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Pasta</p><h4 class="font-black text-white text-sm mb-1">بنا كواترو</h4><p class="text-neutral-500 text-[10px] mb-3">أوليت - صوص - أسباجيتي - سبيرة</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">70 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بنا كواترو',70)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="pasta" data-name="مكرونة صوص أحمر سادة"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=500&q=80" alt="صوص أحمر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Pasta</p><h4 class="font-black text-white text-sm mb-1">مكرونة صوص أحمر سادة</h4><p class="text-neutral-500 text-[10px] mb-3">مكرونة بصوص طماطم طازج</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">40 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('مكرونة صوص أحمر سادة',40)" class="btn-add">+</button></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ MEALS ══════════════ -->
+  <div id="section-meals" class="menu-section mb-14 visible-section" data-section="meals">
+    <div class="section-title"><span class="text-lg">🍗</span><h3 class="text-xl font-black text-white">وجبات</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meals" data-name="وجبة فرايد"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80" alt="وجبة فرايد" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meal</p><h4 class="font-black text-white text-sm mb-1">وجبة فرايد</h4><p class="text-neutral-500 text-[10px] mb-3">4 قطع فرايد + رز / مكرونة + بطاطس + كلوسلو + 1 عيش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">160 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('وجبة فرايد',160)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meals" data-name="وجبة شيش"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=500&q=80" alt="وجبة شيش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meal</p><h4 class="font-black text-white text-sm mb-1">وجبة شيش</h4><p class="text-neutral-500 text-[10px] mb-3">6 قطع شيش + رز / مكرونة + بطاطس + كلوسلو + 1 عيش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">150 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('وجبة شيش',150)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meals" data-name="وجبة زنجر"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1482012792084-a0c3725f289f?w=500&q=80" alt="وجبة زنجر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meal</p><h4 class="font-black text-white text-sm mb-1">وجبة زنجر</h4><p class="text-neutral-500 text-[10px] mb-3">4 قطع زنجر + رز / مكرونة + بطاطس + كلوسلو + 1 عيش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">160 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('وجبة زنجر',160)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="meals" data-name="وجبة بانيه"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1598514982901-c08d9cc2e8b2?w=500&q=80" alt="وجبة بانيه" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Meal</p><h4 class="font-black text-white text-sm mb-1">وجبة بانيه</h4><p class="text-neutral-500 text-[10px] mb-3">6 قطع بانيه + رز / مكرونة + بطاطس + كلوسلو + 1 عيش</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">150 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('وجبة بانيه',150)" class="btn-add">+</button></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ FATTAH ══════════════ -->
+  <div id="section-fattah" class="menu-section mb-14 visible-section" data-section="fattah">
+    <div class="section-title"><span class="text-lg">🍚</span><h3 class="text-xl font-black text-white">فتة</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="fattah" data-name="فتة ريزو"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&q=80" alt="فتة ريزو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Fattah</p><h4 class="font-black text-white text-sm mb-1">فتة ريزو</h4><p class="text-neutral-500 text-[10px] mb-3">رز - كريمي - مدخن - مايونيز - عيش - بارميلو / صوص ريزو</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">115 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('فتة ريزو',115)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="fattah" data-name="فتة شيش"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1536304929831-ee1ca9d44906?w=500&q=80" alt="فتة شيش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Fattah</p><h4 class="font-black text-white text-sm mb-1">فتة شيش</h4><p class="text-neutral-500 text-[10px] mb-3">رز - شيش فراخ - مايونيز - بارميكيو</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">125 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('فتة شيش',125)" class="btn-add">+</button></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ WAFFLE ══════════════ -->
+  <div id="section-waffle" class="menu-section mb-14 visible-section" data-section="waffle">
+    <div class="section-title"><span class="text-lg">🧇</span><h3 class="text-xl font-black text-white">وافل</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu mb-6">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="waffle" data-name="وافل شيكولاتة بندق"><div class="badge-hot">😍</div><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=500&q=80" alt="وافل" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Waffle</p><h4 class="font-black text-white text-sm mb-1">وافل شيكولاتة بندق</h4><p class="text-neutral-500 text-[10px] mb-3">وافل طازج بشيكولاتة البندق الفاخرة</p><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">60 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('وافل شيكولاتة بندق',60)" class="btn-add">+</button></div></div></div>
+    </div>
+    <!-- Waffle extras -->
+    <div class="glass rounded-2xl p-5">
+      <p class="text-white font-black text-sm mb-4">🍓 إضافات الوافل</p>
+      <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
+        <button onclick="addToCart('إضافة فراولة',5)" class="bg-white/5 hover:bg-red-700/20 border border-white/10 hover:border-red-700/40 rounded-xl p-3 text-center transition-all">
+          <div class="text-xl mb-1">🍓</div><div class="text-white text-xs font-bold">فراولة</div><div class="text-red-400 text-xs font-black">5 ج.م</div>
+        </button>
+        <button onclick="addToCart('إضافة موز',6)" class="bg-white/5 hover:bg-red-700/20 border border-white/10 hover:border-red-700/40 rounded-xl p-3 text-center transition-all">
+          <div class="text-xl mb-1">🍌</div><div class="text-white text-xs font-bold">موز</div><div class="text-red-400 text-xs font-black">6 ج.م</div>
+        </button>
+        <button onclick="addToCart('صوص فراولة',8)" class="bg-white/5 hover:bg-red-700/20 border border-white/10 hover:border-red-700/40 rounded-xl p-3 text-center transition-all">
+          <div class="text-xl mb-1">🫙</div><div class="text-white text-xs font-bold">صوص فراولة</div><div class="text-red-400 text-xs font-black">8 ج.م</div>
+        </button>
+        <button onclick="addToCart('صوص بلوبيري',8)" class="bg-white/5 hover:bg-red-700/20 border border-white/10 hover:border-red-700/40 rounded-xl p-3 text-center transition-all">
+          <div class="text-xl mb-1">🔵</div><div class="text-white text-xs font-bold">بلوبيري</div><div class="text-red-400 text-xs font-black">8 ج.م</div>
+        </button>
+        <button onclick="addToCart('صوص بستاشيو',10)" class="bg-white/5 hover:bg-red-700/20 border border-white/10 hover:border-red-700/40 rounded-xl p-3 text-center transition-all">
+          <div class="text-xl mb-1">🟢</div><div class="text-white text-xs font-bold">بستاشيو</div><div class="text-red-400 text-xs font-black">10 ج.م</div>
+        </button>
+        <button onclick="addToCart('صوص كراميل',10)" class="bg-white/5 hover:bg-red-700/20 border border-white/10 hover:border-red-700/40 rounded-xl p-3 text-center transition-all">
+          <div class="text-xl mb-1">🍯</div><div class="text-white text-xs font-bold">كراميل</div><div class="text-red-400 text-xs font-black">10 ج.م</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SIDES ══════════════ -->
+  <div id="section-sides" class="menu-section mb-14 visible-section" data-section="sides">
+    <div class="section-title"><span class="text-lg">🍟</span><h3 class="text-xl font-black text-white">إضافات وبطاطس</h3></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-menu">
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="بطاطس فرايد"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1585109649139-366815a0d713?w=500&q=80" alt="بطاطس فرايد" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">بطاطس فرايد</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">65 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بطاطس فرايد',65)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="بطاطس ميكس جبن"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=500&q=80" alt="ميكس جبن" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">بطاطس ميكس جبن</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">50 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بطاطس ميكس جبن',50)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="بطاطس هاليبينو"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=500&q=80" alt="هاليبينو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">بطاطس هاليبينو</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">45 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بطاطس هاليبينو',45)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="بطاطس رانش"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1548340748-6d2b7d7da280?w=500&q=80" alt="رانش" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">بطاطس رانش</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">45 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بطاطس رانش',45)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="كلوسلو"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&q=80" alt="كلوسلو" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-75" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">كلوسلو</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">20 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كلوسلو',20)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="كانز"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500&q=80" alt="كانز" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">كانز</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">20 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('كانز',20)" class="btn-add">+</button></div></div></div>
+      <div class="menu-card rounded-2xl bg-neutral-900 overflow-hidden relative" data-cat="sides" data-name="بطاطس صوص برجر"><div class="img-wrap h-40"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80" alt="صوص برجر" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 brightness-75" onload="this.classList.add('loaded')"><div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div></div><div class="p-4"><p class="text-[9px] text-red-400 font-bold tracking-wider uppercase mb-1">Sides</p><h4 class="font-black text-white text-sm mb-3">بطاطس صوص برجر</h4><div class="flex items-center justify-between"><span class="text-xl font-black text-red-500">45 <span class="text-xs text-neutral-500 font-normal">ج.م</span></span><button onclick="addToCart('بطاطس صوص برجر',45)" class="btn-add">+</button></div></div></div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="bg-neutral-950 border-t border-white/5 py-14 pb-24">
+  <div class="max-w-2xl mx-auto px-4 text-center">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-red-800 to-red-950 shadow-xl mb-5 animate-pulse-glow"><span class="text-2xl font-black">S</span></div>
+    <h3 class="text-3xl font-black mb-1">SLICE</h3>
+    <p class="text-red-400 text-xs tracking-[.3em] uppercase mb-8">ENJOY EVERY BITE</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center mb-6">
+      <a href="tel:01090595663" class="flex items-center justify-center gap-3 glass rounded-2xl px-6 py-4 hover:bg-white/10 transition-all group"><span class="text-2xl">📞</span><div class="text-right"><div class="text-[10px] text-neutral-500 mb-0.5">اتصل بنا</div><div class="font-black text-white group-hover:text-red-400 transition-colors">01090595663</div></div></a>
+      <a href="https://wa.me/201273255999" target="_blank" class="flex items-center justify-center gap-3 glass rounded-2xl px-6 py-4 hover:bg-white/10 transition-all group"><span class="text-2xl">💬</span><div class="text-right"><div class="text-[10px] text-neutral-500 mb-0.5">واتساب</div><div class="font-black text-white group-hover:text-green-400 transition-colors">01273255999</div></div></a>
+    </div>
+    <div class="glass rounded-2xl px-6 py-4 inline-flex items-center gap-3"><span class="text-xl">📍</span><p class="text-neutral-300 text-sm font-semibold">السلام 2 / جمال عبد الناصر / شارع المركز الطبي</p></div>
+    <p class="text-neutral-700 text-xs mt-8">© 2026 Slice Restaurant. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ═══ CART BAR ═══ -->
+<div id="cart-bar">
+  <div id="cart-bar-empty" onclick="openCart()">
+    <span>🛒</span><span>السلة فاضية - اضغط للعرض</span>
+  </div>
+  <div id="cart-bar-filled">
+    <button onclick="openCart()" class="flex items-center gap-3 flex-1 min-w-0">
+      <div class="relative flex-shrink-0">
+        <span class="text-2xl">🛒</span>
+        <span id="bar-count" class="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+      </div>
+      <div class="text-right min-w-0">
+        <p class="text-white font-black text-sm">عرض السلة</p>
+        <p id="bar-items-text" class="text-neutral-500 text-[10px]">0 أصناف</p>
+      </div>
+    </button>
+    <button onclick="sendOrder()" class="bg-gradient-to-r from-green-700 to-green-800 text-white font-black px-5 py-3 rounded-2xl hover:from-green-600 hover:to-green-700 transition-all flex items-center gap-2 shadow-lg text-sm flex-shrink-0">
+      <span id="bar-total">0 ج.م</span><span>💬</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ BACK TO TOP ═══ -->
+<div id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+</div>
+
+<!-- btn-add style (global) -->
+<style>
+.btn-add{background:rgba(127,29,29,.3);color:#f87171;width:32px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;transition:all .25s;font-size:18px;font-weight:900;flex-shrink:0}
+.btn-add:hover{background:#b91c1c;color:#fff;transform:scale(1.1)}
+.btn-add:active{transform:scale(.9)}
+</style>
+
+<script>
+// ═══════════════════════════════
+//  CACHED DOM REFERENCES (مرة واحدة بس)
+// ═══════════════════════════════
+const $ = id => document.getElementById(id);
+const DOM = {
+  bar:        $('cart-bar'),
+  barCount:   $('bar-count'),
+  barTotal:   $('bar-total'),
+  barText:    $('bar-items-text'),
+  barEmpty:   $('cart-bar-empty'),
+  panelCount: $('panel-count'),
+  cartTotal:  $('cart-total'),
+  cartCount:  $('cart-items-count'),
+  navBadge:   $('nav-cart-badge'),
+  cartFooter: $('cart-footer'),
+  cartEmpty:  $('cart-empty'),
+  cartItems:  $('cart-items'),
+  cartPanel:  $('cart-panel'),
+  cartOverlay:$('cart-overlay'),
+  sizeModal:  $('size-modal'),
+  sizeNameEl: $('size-item-name'),
+  priceM:     $('price-m'),
+  priceL:     $('price-l'),
+  sizeMBtn:   $('size-m-btn'),
+  sizeLBtn:   $('size-l-btn'),
+  searchInput:$('search-input'),
+  searchClear:$('search-clear'),
+  noResults:  $('no-results'),
+  progress:   $('scroll-progress'),
+  backTop:    $('back-top'),
+  toast:      $('toast'),
+  toastIcon:  $('toast-icon'),
+  toastMsg:   $('toast-msg'),
+  menuEl:     $('menu'),
+};
+
+// كاش ثابت للعناصر المتكررة (مش بتتغير)
+const ALL_CARDS    = Array.from(document.querySelectorAll('.menu-card'));
+const ALL_SECTIONS = Array.from(document.querySelectorAll('.menu-section'));
+const ALL_CAT_BTNS = Array.from(document.querySelectorAll('.category-btn'));
+const FIRST_CAT_BTN = ALL_CAT_BTNS[0];
+
+// ═══════════════════════════════
+//  CART
+// ═══════════════════════════════
+let cart = [];
+const MAX_QTY = 20;
+const WA_NUMBER = '201273255999';
+
+function addToCart(name, price) {
+  const existing = cart.find(i => i.name === name);
+  if (existing) {
+    if (existing.qty >= MAX_QTY) { showToast('⚠️ الحد الأقصى ' + MAX_QTY + ' قطعة', '#f59e0b'); return; }
+    existing.qty++;
+  } else {
+    cart.push({ name, price, qty: 1 });
+  }
+  updateCartUI();
+  showToast('✅ أُضيف: ' + name.substring(0,22));
+  if (event?.currentTarget) {
+    const btn = event.currentTarget;
+    btn.style.cssText = 'transform:scale(1.3);background:#16a34a;color:#fff';
+    setTimeout(() => btn.style.cssText = '', 380);
+  }
+}
+
+function removeFromCart(i) {
+  const name = cart[i].name;
+  cart.splice(i, 1);
+  updateCartUI(); renderCartItems();
+  showToast('🗑️ حُذف: ' + name.substring(0,20), '#ef4444');
+}
+
+function changeQty(i, d) {
+  if (!cart[i]) return;
+  cart[i].qty += d;
+  if (cart[i].qty > MAX_QTY) { cart[i].qty = MAX_QTY; showToast('⚠️ الحد الأقصى ' + MAX_QTY, '#f59e0b'); }
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  updateCartUI(); renderCartItems();
+}
+
+function clearCart()    { cart = []; updateCartUI(); renderCartItems(); closeCart(); showToast('🗑️ تم تفريغ السلة'); }
+function confirmClear() { if (cart.length && confirm('هتفرّغ السلة كلها؟')) clearCart(); }
+
+// حسبة مرة واحدة بـ reduce واحدة بدل اتنين
+function getCartStats() {
+  return cart.reduce((acc, i) => {
+    acc.total += i.price * i.qty;
+    acc.count += i.qty;
+    return acc;
+  }, { total: 0, count: 0 });
+}
+
+function updateCartUI() {
+  const { total, count } = getCartStats();
+  const hasItems = cart.length > 0;
+  DOM.barCount.textContent   = count;
+  DOM.barTotal.textContent   = total + ' ج.م';
+  DOM.barText.textContent    = count + ' أصناف';
+  DOM.bar.classList.toggle('has-items', hasItems);
+  DOM.panelCount.textContent = count;
+  DOM.cartTotal.innerHTML    = total + ' <span class="text-xs text-neutral-500 font-normal">ج.م</span>';
+  DOM.cartCount.textContent  = count + ' صنف';
+  DOM.navBadge.textContent   = count;
+  DOM.navBadge.classList.toggle('show', count > 0);
+  DOM.cartFooter.style.display = hasItems ? '' : 'none';
+  DOM.cartEmpty.style.display  = hasItems ? 'none' : '';
+}
+
+// رندر السلة بـ innerHTML واحد بدل createElement متكرر
+function renderCartItems() {
+  const inner = DOM.cartItems;
+  // امسح عناصر السلة القديمة بس، وسيب cart-empty
+  const old = inner.querySelectorAll('.cart-item');
+  for (let i = old.length - 1; i >= 0; i--) old[i].remove();
+  if (!cart.length) return;
+
+  const html = cart.map((item, i) => `
+    <div class="cart-item bg-white/5 rounded-xl p-3 flex items-center gap-3 border border-white/5" style="animation:fade-in .2s ease-out">
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-sm text-white">${item.name}</p>
+        <p class="text-red-400 text-xs font-black mt-0.5">${item.price} ج.م × ${item.qty} = <span class="text-red-300">${item.price*item.qty} ج.م</span></p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="changeQty(${i},-1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-red-700/30 text-neutral-400 hover:text-red-400 flex items-center justify-center text-sm font-bold transition-all">−</button>
+        <span class="w-7 text-center font-black text-sm text-white">${item.qty}</span>
+        <button onclick="changeQty(${i},1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-green-700/30 text-neutral-400 hover:text-green-400 flex items-center justify-center text-sm font-bold transition-all">+</button>
+      </div>
+      <button onclick="removeFromCart(${i})" class="text-neutral-600 hover:text-red-400 transition-colors text-sm w-6 text-center">✕</button>
+    </div>`).join('');
+
+  inner.insertAdjacentHTML('beforeend', html);
+}
+
+function openCart()  { renderCartItems(); DOM.cartPanel.classList.add('open'); DOM.cartOverlay.classList.add('show'); document.body.style.overflow='hidden'; }
+function closeCart() { DOM.cartPanel.classList.remove('open'); DOM.cartOverlay.classList.remove('show'); document.body.style.overflow=''; }
+
+function sendOrder() {
+  if (!cart.length) { showToast('⚠️ السلة فاضية!', '#f59e0b'); return; }
+  const { total } = getCartStats();
+  const lines = cart.map((item,i) => `${i+1}. ${item.name} × ${item.qty} = ${item.price*item.qty} ج.م`).join('\n');
+  const msg = `🍕 *طلب جديد من Slice*\n━━━━━━━━━━━━━━\n\n${lines}\n\n━━━━━━━━━━━━━━\n💰 *الإجمالي: ${total} ج.م*\n\nأرجو تأكيد الطلب 🙏`;
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+  showToast('💬 جاري فتح واتساب...');
+}
+
+// ═══════════════════════════════
+//  SIZE MODAL
+// ═══════════════════════════════
+let _sz = { name:'', M:0, L:0, selected:'M' };
+
+function trackItemView(name) {
+  try { loadAndApply.trackView ? loadAndApply.trackView(name) : trackView(name); } catch(e) {}
+}
+function openSize(name, priceM, priceL) {
+  _sz = { name, M:priceM, L:priceL, selected:'M' };
+  DOM.sizeNameEl.textContent = name;
+  DOM.priceM.textContent = priceM;
+  DOM.priceL.textContent = priceL;
+  DOM.sizeMBtn.classList.add('selected');
+  DOM.sizeLBtn.classList.remove('selected');
+  DOM.sizeModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function selectSize(size) {
+  _sz.selected = size;
+  DOM.sizeMBtn.classList.toggle('selected', size==='M');
+  DOM.sizeLBtn.classList.toggle('selected', size==='L');
+}
+
+function confirmSize() {
+  addToCart(`${_sz.name} (${_sz.selected})`, _sz.selected==='M' ? _sz.M : _sz.L);
+  closeSize();
+}
+
+function closeSize() { DOM.sizeModal.classList.remove('open'); document.body.style.overflow=''; }
+
+// ═══════════════════════════════
+//  FILTER & SEARCH
+// ═══════════════════════════════
+
+// مساعد: شيل active من كل الأزرار دفعة واحدة
+function _clearActiveBtns() { for (const b of ALL_CAT_BTNS) b.classList.remove('active'); }
+
+// مساعد: ظهر/اخفي section بدون قراءة DOM جديد
+function _toggleSection(s, show) {
+  s.classList.toggle('hidden-section', !show);
+  s.classList.toggle('visible-section',  show);
+}
+
+function filter(cat) {
+  _clearActiveBtns();
+  event.currentTarget.classList.add('active');
+  // reset search بدون loop زيادة
+  DOM.searchInput.value = '';
+  DOM.searchClear.style.display = 'none';
+  // reset display على الكروت (CSS class بس بدون loop داخلي)
+  for (const c of ALL_CARDS) c.style.display = '';
+  for (const s of ALL_SECTIONS) _toggleSection(s, cat==='all' || s.dataset.section===cat);
+  DOM.noResults.classList.remove('show');
+  DOM.menuEl.scrollIntoView({ behavior:'smooth' });
+}
+
+function searchMenu(q) {
+  q = q.trim().toLowerCase();
+  DOM.searchClear.style.display = q ? '' : 'none';
+  if (!q) { _resetAll(); return; }
+  _clearActiveBtns();
+  let anyVisible = false;
+  for (const sec of ALL_SECTIONS) {
+    let secVis = false;
+    // لفّ على كروت السيكشن مباشرة (بدون querySelectorAll جديد)
+    const cards = sec.getElementsByClassName('menu-card');
+    for (const card of cards) {
+      const match = (card.dataset.name||'').toLowerCase().includes(q);
+      card.style.display = match ? '' : 'none';
+      if (match) { secVis = true; anyVisible = true; }
+    }
+    _toggleSection(sec, secVis);
+  }
+  DOM.noResults.classList.toggle('show', !anyVisible);
+}
+
+function _resetAll() {
+  for (const c of ALL_CARDS) c.style.display = '';
+  for (const s of ALL_SECTIONS) _toggleSection(s, true);
+  FIRST_CAT_BTN.classList.add('active');
+  DOM.noResults.classList.remove('show');
+}
+
+function clearSearch() {
+  DOM.searchInput.value = '';
+  DOM.searchClear.style.display = 'none';
+  _resetAll();
+}
+
+// ═══════════════════════════════
+//  TOAST
+// ═══════════════════════════════
+function showToast(msg, color) {
+  DOM.toastMsg.textContent = msg;
+  DOM.toastIcon.style.color = color || '#4ade80';
+  DOM.toast.classList.add('show');
+  clearTimeout(DOM.toast._t);
+  DOM.toast._t = setTimeout(() => DOM.toast.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════
+//  SCROLL (cached refs)
+// ═══════════════════════════════
+const _docEl = document.documentElement;
+window.addEventListener('scroll', () => {
+  const s = window.scrollY, h = _docEl.scrollHeight - window.innerHeight;
+  DOM.progress.style.width = (h > 0 ? (s/h)*100 : 0) + '%';
+  DOM.backTop.classList.toggle('show', s > 500);
+}, { passive:true });
+
+// ═══════════════════════════════
+//  INIT: لفّة واحدة على الكروت تعمل كل حاجة
+// ═══════════════════════════════
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e,i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('animate-card'), i * 50);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+
+// لفّة واحدة بس: opacity + observe + count
+const _totals = {};
+let _totalCards = 0;
+for (const c of ALL_CARDS) {
+  c.style.opacity = '0';
+  obs.observe(c);
+  const cat = c.dataset.cat;
+  _totals[cat] = (_totals[cat]||0) + 1;
+  _totalCards++;
+}
+$('count-all').textContent = _totalCards;
+for (const k in _totals) {
+  const el = $('count-' + k);
+  if (el) el.textContent = _totals[k];
+}
+
+// ═══════════════════════════════
+//  تحميل البيانات من Google Sheets
+// ═══════════════════════════════
+(function loadAndApply() {
+  // تسجيل مشاهدة صنف
+  function trackView(itemName) {
+    const cb = 'viewCb' + Date.now();
+    window[cb] = function(r) { delete window[cb]; };
+    const s = document.createElement('script');
+    s.src = 'https://script.google.com/macros/s/AKfycbwsv_CKHpLlGbXDWAy2IFhNQHR58F49OAZc349dAu-itQQMyDNZfSVpLUGXr6lr6XpP/exec?callback='+cb+'&action=view&name='+encodeURIComponent(itemName)+'&t='+Date.now();
+    document.head.appendChild(s);
+  }
+
+  const GAS = 'https://script.google.com/macros/s/AKfycbwsv_CKHpLlGbXDWAy2IFhNQHR58F49OAZc349dAu-itQQMyDNZfSVpLUGXr6lr6XpP/exec';
+  const colors = {red:'#b91c1c',orange:'#ea580c',green:'#15803d',blue:'#1d4ed8',purple:'#7e22ce'};
+
+  function applyMenu(data) {
+    if (!data || !data.length) return;
+    const map = {};
+    for (const item of data) map[item.name] = item;
+    for (const card of ALL_CARDS) {
+      const ov = map[card.dataset.name];
+      if (!ov) continue;
+      if (!ov.visible) { card.style.display = 'none'; continue; }
+      card.style.display = '';
+      const img = card.querySelector('img');
+      if (img && ov.img) img.src = ov.img;
+      const h4 = card.querySelector('h4');
+      if (h4 && ov.name) { h4.textContent = ov.name; card.dataset.name = ov.name; }
+      const ps = card.querySelectorAll('p');
+      const descEl = Array.from(ps).find(p => p.classList.contains('text-neutral-500') && !p.classList.contains('text-[9px]'));
+      if (descEl && ov.desc !== undefined) descEl.textContent = ov.desc;
+      const priceEl = card.querySelector('.text-xl.font-black');
+      if (priceEl && ov.price) {
+        const sub = priceEl.querySelector('span');
+        priceEl.innerHTML = ov.price + ' ';
+        if (sub) priceEl.appendChild(sub);
+      }
+      const priceDivs = card.querySelectorAll('.pizza-prices > div');
+      if (priceDivs.length >= 2) {
+        if (ov.price) priceDivs[0].querySelector('div:last-child').textContent = ov.price;
+        if (ov.priceL) priceDivs[1].querySelector('div:last-child').textContent = ov.priceL;
+      }
+      const addBtn = card.querySelector('.btn-add');
+      if (addBtn && ov.price) {
+        const onclick = addBtn.getAttribute('onclick');
+        if (onclick) addBtn.setAttribute('onclick', onclick.replace(/,\s*\d+\)/, ',' + ov.price + ')'));
+      }
+    }
+  }
+
+  function applyOffers(offers) {
+    if (!offers || !offers.length) return;
+    const active = offers.filter(o => o.visible);
+    if (!active.length) return;
+    const existing = document.getElementById('offers-banner');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'offers-banner';
+    wrap.style.cssText = 'padding:12px 16px;display:flex;gap:12px;overflow-x:auto;background:#0a0a0a;border-bottom:1px solid rgba(185,28,28,.2);';
+    active.forEach(o => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:linear-gradient(135deg,' + (colors[o.color]||colors.red) + ',#1a1a1a);border-radius:16px;padding:16px;min-width:200px;color:white;flex-shrink:0;font-family:Cairo,sans-serif;';
+      card.innerHTML = '<p style="font-weight:900;font-size:1rem;margin-bottom:4px">' + o.title + '</p>'
+        + (o.desc ? '<p style="font-size:.8rem;opacity:.8;margin-bottom:8px">' + o.desc + '</p>' : '')
+        + (o.newPrice ? '<p style="font-weight:900;font-size:1.1rem">'
+          + (o.oldPrice ? '<span style="text-decoration:line-through;opacity:.6;font-size:.85rem;margin-left:6px">' + o.oldPrice + ' ج.م</span>' : '')
+          + o.newPrice + ' ج.م</p>' : '');
+      wrap.appendChild(card);
+    });
+    const menuEl = document.getElementById('menu');
+    if (menuEl) menuEl.insertBefore(wrap, menuEl.firstChild);
+  }
+
+  function applyHours(hours) {
+    if (!hours || !hours.enabled) return;
+    const now = new Date();
+    const days = ['sun','mon','tue','wed','thu','fri','sat'];
+    const dayData = hours.days[days[now.getDay()]];
+    if (!dayData) return;
+    if (!dayData.open) { showClosed(hours.closedMsg); return; }
+    const [fh,fm] = dayData.from.split(':').map(Number);
+    const [th,tm] = dayData.to.split(':').map(Number);
+    const cur = now.getHours()*60+now.getMinutes();
+    let from=fh*60+fm, to=th*60+tm;
+    if (to < from) to += 1440;
+    const curAdj = cur < from ? cur+1440 : cur;
+    if (curAdj < from || curAdj > to) showClosed(hours.closedMsg);
+  }
+
+  function showClosed(msg) {
+    const b = document.createElement('div');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;';
+    b.innerHTML = '<div style="font-size:4rem">🔒</div><p style="color:white;font-size:1.3rem;font-weight:900;text-align:center;padding:0 32px">' + (msg||'المطعم مغلق حالياً ❤️') + '</p>';
+    document.body.appendChild(b);
+  }
+
+  // أولاً: طبّق من localStorage فوراً (سريع)
+  try {
+    const local = JSON.parse(localStorage.getItem('sliceMenu_data') || '[]');
+    if (local.length) applyMenu(local);
+    const localSettings = JSON.parse(localStorage.getItem('sliceSettings') || 'null');
+    if (localSettings) {
+      applyOffers(localSettings.offers);
+      applyHours(localSettings.hours);
+    }
+  } catch(e) {}
+
+  function renderNewItems(data) {
+    // الأصناف الموجودة في HTML
+    const existingNames = new Set(ALL_CARDS.map(c => c.dataset.name));
+    const newItems = data.filter(item => item.visible && !existingNames.has(item.name));
+    if (!newItems.length) return;
+
+    const CAT_SECTIONS = {
+      sandwich: 'section-sandwich', 'meat-sand': 'section-meat-sand',
+      rolls: 'section-rolls', crepe: 'section-crepe', pizza: 'section-pizza',
+      pasta: 'section-pasta', meals: 'section-meals', fattah: 'section-fattah',
+      waffle: 'section-waffle', sides: 'section-sides'
+    };
+
+    newItems.forEach(item => {
+      const secId = CAT_SECTIONS[item.cat];
+      const sec = document.getElementById(secId);
+      if (!sec) return;
+      const grid = sec.querySelector('.grid');
+      if (!grid) return;
+
+      const card = document.createElement('div');
+      card.className = 'menu-card rounded-2xl bg-neutral-900 overflow-hidden relative';
+      card.dataset.cat = item.cat;
+      card.dataset.name = item.name;
+
+      const isPizza = item.cat === 'pizza' && item.priceL;
+      card.innerHTML = `
+        <div class="img-wrap h-40">
+          <img src="${item.img || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&q=80'}"
+            alt="${item.name}" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700 loaded">
+          <div class="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent pointer-events-none"></div>
+        </div>
+        <div class="p-4">
+          <h4 class="font-black text-white text-sm mb-1">${item.name}</h4>
+          ${item.desc ? `<p class="text-neutral-500 text-[10px] mb-3">${item.desc}</p>` : ''}
+          <div class="flex items-center justify-between">
+            ${isPizza ? `
+              <div class="pizza-prices">
+                <div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">M</div><div class="text-sm font-black text-red-500">${item.price}</div></div>
+                <div class="text-center"><div class="text-[9px] text-neutral-600 font-bold">L</div><div class="text-sm font-black text-red-500">${item.priceL}</div></div>
+              </div>
+              <button onclick="openSize('${item.name}',${item.price},${item.priceL})" class="btn-add">+</button>
+            ` : `
+              <span class="text-xl font-black text-red-500">${item.price} <span class="text-xs text-neutral-500 font-normal">ج.م</span></span>
+              <button onclick="addToCart('${item.name}',${item.price})" class="btn-add">+</button>
+            `}
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  // تانياً: جيب من GAS بـ JSONP (حديث من السيرفر)
+  const cb = 'sliceCb' + Date.now();
+  window[cb] = function(data) {
+    try {
+      if (data.menu && data.menu.length) {
+        localStorage.setItem('sliceMenu_data', JSON.stringify(data.menu));
+        applyMenu(data.menu);
+        renderNewItems(data.menu);
+      }
+      if (data.settings) {
+        localStorage.setItem('sliceSettings', JSON.stringify(data.settings));
+        applyOffers(data.settings.offers);
+        applyHours(data.settings.hours);
+      }
+    } catch(e) {}
+    delete window[cb];
+  };
+  const s = document.createElement('script');
+  s.onerror = () => { delete window[cb]; };
+  s.src = GAS + '?callback=' + cb + '&t=' + Date.now();
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

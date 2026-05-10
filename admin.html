@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slice — لوحة التحكم</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Cairo',sans-serif}
+.glass{background:rgba(255,255,255,.05);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1)}
+.gd{background:rgba(0,0,0,.8);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
+.nsb::-webkit-scrollbar{display:none}.nsb{-ms-overflow-style:none;scrollbar-width:none}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mi{from{opacity:0;transform:translate(-50%,-48%) scale(.95)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes pr{0%,100%{box-shadow:0 0 12px rgba(185,28,28,.3)}50%{box-shadow:0 0 28px rgba(185,28,28,.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ani{animation:fi .3s ease-out forwards}
+.mbox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);animation:mi .25s ease-out forwards;width:calc(100% - 32px);max-width:500px}
+.sp{animation:spin .8s linear infinite}
+input,select,textarea{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff!important;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:rgba(185,28,28,.6)!important}
+input::placeholder,textarea::placeholder{color:#4b5563!important}
+select option{background:#1a1a1a;color:#fff}
+.ptab{transition:all .25s;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer}
+.ptab.act{border-bottom-color:#b91c1c;color:#f87171;font-weight:800}
+.ctab{transition:all .25s;border-bottom:2px solid transparent;white-space:nowrap}
+.ctab.act{border-bottom-color:#b91c1c;color:#f87171;font-weight:800}
+.row{transition:all .25s;border:1px solid rgba(255,255,255,.06)}
+.row:hover{border-color:rgba(185,28,28,.3);background:rgba(185,28,28,.04)!important}
+.tog{width:44px;height:24px;border-radius:12px;position:relative;transition:background .3s;cursor:pointer;flex-shrink:0}
+.tog.on{background:#16a34a}.tog.off{background:#374151}
+.tog::after{content:'';position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .3s}
+.tog.on::after{right:3px}.tog.off::after{right:23px}
+.thumb{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#1a1a1a;flex-shrink:0}
+.prev{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-top:8px}
+.cb{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.vbar{height:6px;border-radius:3px;background:linear-gradient(90deg,#b91c1c,#ef4444);transition:width .5s ease}
+.offer-card{border:1px solid rgba(255,255,255,.08);transition:all .25s}
+.offer-card:hover{border-color:rgba(185,28,28,.4)}
+.day-row{border:1px solid rgba(255,255,255,.06);transition:all .25s}
+.day-row:hover{border-color:rgba(185,28,28,.3)}
+input[type="time"]{color-scheme:dark}
+</style>
+</head>
+<body class="bg-[#080808] text-white min-h-screen">
+
+<!-- ════ LOGIN ════ -->
+<div id="lsc" class="min-h-screen flex items-center justify-center px-4">
+  <div class="glass rounded-3xl p-8 w-full max-w-sm text-center">
+    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-red-700 to-red-900 flex items-center justify-center mx-auto mb-4" style="animation:pr 2s ease-in-out infinite">
+      <span class="text-2xl font-black">S</span>
+    </div>
+    <h1 class="text-2xl font-black mb-0.5">SLICE</h1>
+    <p class="text-neutral-500 text-sm mb-5">لوحة تحكم المطعم</p>
+    <div class="text-right mb-3">
+      <label class="text-xs text-neutral-500 font-bold mb-1 block">🔗 رابط Google Apps Script</label>
+      <input id="gas-in" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl px-4 py-2.5 text-xs">
+    </div>
+    <div class="space-y-3">
+      <input id="pass-in" type="password" placeholder="كلمة المرور" class="w-full rounded-xl px-4 py-3 text-sm" onkeydown="if(event.key==='Enter')doLogin()">
+      <button onclick="doLogin()" class="w-full bg-gradient-to-r from-red-700 to-red-800 text-white font-black py-3 rounded-xl hover:from-red-600 transition-all">دخول</button>
+    </div>
+    <p id="lerr" class="text-red-400 text-xs mt-3 hidden"></p>
+  </div>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div id="dash" style="display:none" class="min-h-screen pb-10">
+
+  <!-- Header -->
+  <header class="gd border-b border-white/5 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-700 to-red-900 flex items-center justify-center font-black text-sm flex-shrink-0">S</div>
+        <div>
+          <p class="font-black text-sm leading-tight">SLICE Admin</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <div id="cdot" style="width:8px;height:8px;border-radius:50%;background:#4b5563;flex-shrink:0"></div>
+            <span id="clbl" class="text-[10px] text-neutral-600">غير متصل</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sstatus" class="text-xs text-neutral-600"></span>
+        <button onclick="saveAll()" id="sbtn" class="bg-gradient-to-r from-red-700 to-red-800 text-white font-black px-4 py-2 rounded-xl text-xs hover:from-red-600 transition-all flex items-center gap-1">💾 حفظ</button>
+        <button onclick="openAdd()" class="glass px-3 py-2 rounded-xl text-xs text-green-400">+ إضافة</button>
+        <button onclick="showSet()" class="glass px-3 py-2 rounded-xl text-xs text-neutral-400">⚙️</button>
+        <button onclick="doLogout()" class="glass px-3 py-2 rounded-xl text-xs text-neutral-400 hover:text-red-400">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 py-5">
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+      <div class="glass rounded-2xl p-4 text-center ani"><div id="st1" class="text-2xl font-black">0</div><div class="text-neutral-500 text-xs mt-1">إجمالي الأصناف</div></div>
+      <div class="glass rounded-2xl p-4 text-center ani" style="animation-delay:.05s"><div id="st2" class="text-2xl font-black text-green-400">0</div><div class="text-neutral-500 text-xs mt-1">ظاهر للعميل</div></div>
+      <div class="glass rounded-2xl p-4 text-center ani" style="animation-delay:.1s"><div id="st3" class="text-2xl font-black text-yellow-400">0</div><div class="text-neutral-500 text-xs mt-1">تعديلات</div></div>
+      <div class="glass rounded-2xl p-4 text-center ani" style="animation-delay:.15s"><div id="st4" class="text-2xl font-black text-blue-400">0</div><div class="text-neutral-500 text-xs mt-1">مجموع المشاهدات</div></div>
+    </div>
+
+    <!-- Page Tabs -->
+    <div class="flex gap-1 overflow-x-auto nsb border-b border-white/10 mb-5">
+      <button onclick="setPage('menu')" id="ptab-menu" class="ptab act px-5 py-3 text-sm text-neutral-400">🍕 الأصناف</button>
+      <button onclick="setPage('offers')" id="ptab-offers" class="ptab px-5 py-3 text-sm text-neutral-400">🎉 العروض</button>
+      <button onclick="setPage('hours')" id="ptab-hours" class="ptab px-5 py-3 text-sm text-neutral-400">🕐 أوقات العمل</button>
+      <button onclick="setPage('views')" id="ptab-views" class="ptab px-5 py-3 text-sm text-neutral-400">📊 المشاهدات</button>
+    </div>
+
+    <!-- ════ PAGE: MENU ════ -->
+    <div id="pg-menu">
+      <div class="flex flex-wrap gap-3 mb-4">
+        <div class="glass flex items-center gap-2 rounded-xl px-4 py-2.5 flex-1 min-w-[180px]">
+          <span class="text-neutral-500 text-sm">🔍</span>
+          <input id="srch" type="text" placeholder="ابحث عن صنف..." class="bg-transparent! border-none! text-sm w-full" oninput="renderItems()">
+        </div>
+      </div>
+      <div class="flex gap-1 overflow-x-auto nsb border-b border-white/10 mb-4">
+        <button onclick="setTab('all')" id="tab-all" class="ctab act px-4 py-2.5 text-sm text-neutral-400">الكل</button>
+        <button onclick="setTab('sandwich')" id="tab-sandwich" class="ctab px-3 py-2.5 text-sm text-neutral-400">🐔 ساندوتشات</button>
+        <button onclick="setTab('meat-sand')" id="tab-meat-sand" class="ctab px-3 py-2.5 text-sm text-neutral-400">🥩 برجر</button>
+        <button onclick="setTab('rolls')" id="tab-rolls" class="ctab px-3 py-2.5 text-sm text-neutral-400">🌯 رول</button>
+        <button onclick="setTab('crepe')" id="tab-crepe" class="ctab px-3 py-2.5 text-sm text-neutral-400">🫔 كريب</button>
+        <button onclick="setTab('pizza')" id="tab-pizza" class="ctab px-3 py-2.5 text-sm text-neutral-400">🍕 بيتزا</button>
+        <button onclick="setTab('pasta')" id="tab-pasta" class="ctab px-3 py-2.5 text-sm text-neutral-400">🍝 مكرونة</button>
+        <button onclick="setTab('meals')" id="tab-meals" class="ctab px-3 py-2.5 text-sm text-neutral-400">🍗 وجبات</button>
+        <button onclick="setTab('fattah')" id="tab-fattah" class="ctab px-3 py-2.5 text-sm text-neutral-400">🍚 فتة</button>
+        <button onclick="setTab('waffle')" id="tab-waffle" class="ctab px-3 py-2.5 text-sm text-neutral-400">🧇 وافل</button>
+        <button onclick="setTab('sides')" id="tab-sides" class="ctab px-3 py-2.5 text-sm text-neutral-400">🍟 إضافات</button>
+      </div>
+      <div id="items-c" class="space-y-2"></div>
+      <div id="no-items" class="text-center py-16 hidden"><span class="text-5xl block mb-3">🔍</span><p class="text-neutral-500">مفيش نتائج</p></div>
+    </div>
+
+    <!-- ════ PAGE: OFFERS ════ -->
+    <div id="pg-offers" style="display:none">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="font-black text-xl">🎉 العروض والبانرات</h2>
+          <p class="text-neutral-500 text-sm mt-0.5">بتظهر في أول صفحة المنيو للعميل</p>
+        </div>
+        <button onclick="addOffer()" class="bg-gradient-to-r from-red-700 to-red-800 text-white font-black px-5 py-2.5 rounded-xl text-sm hover:from-red-600 transition-all">+ عرض جديد</button>
+      </div>
+      <div id="offers-c" class="space-y-3"></div>
+      <div id="no-offers" class="text-center py-16 glass rounded-2xl">
+        <span class="text-5xl block mb-3">🎉</span>
+        <p class="text-neutral-400 font-bold">مفيش عروض دلوقتي</p>
+        <p class="text-neutral-600 text-sm mt-1">اضغط "+ عرض جديد" لإضافة عرض</p>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: HOURS ════ -->
+    <div id="pg-hours" style="display:none">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="font-black text-xl">🕐 أوقات العمل</h2>
+          <p class="text-neutral-500 text-sm mt-0.5">لو فعّلتها العميل هيشوف حالة المطعم</p>
+        </div>
+        <div class="tog off" id="hours-enabled-tog" onclick="toggleHoursEnabled()"></div>
+      </div>
+
+      <!-- Closed Message -->
+      <div class="glass rounded-2xl p-4 mb-4">
+        <label class="text-xs text-neutral-400 font-bold mb-2 block">💬 رسالة لما المطعم يكون مقفول</label>
+        <input id="closed-msg" type="text" placeholder="المطعم مغلق حالياً — هنفتح قريباً ❤️" class="w-full rounded-xl px-4 py-2.5 text-sm">
+      </div>
+
+      <!-- Days -->
+      <div id="days-c" class="space-y-2"></div>
+    </div>
+
+    <!-- ════ PAGE: VIEWS ════ -->
+    <div id="pg-views" style="display:none">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="font-black text-xl">📊 إحصائيات المشاهدات</h2>
+          <p class="text-neutral-500 text-sm mt-0.5">أكتر الأصناف اللي العملاء بيطلبوها</p>
+        </div>
+        <button onclick="loadData()" class="glass px-4 py-2 rounded-xl text-sm text-neutral-400 hover:text-white transition-all">🔄 تحديث</button>
+      </div>
+      <div id="views-c" class="space-y-2"></div>
+      <div id="no-views" class="text-center py-16 glass rounded-2xl hidden">
+        <span class="text-5xl block mb-3">📊</span>
+        <p class="text-neutral-400 font-bold">مفيش بيانات لسه</p>
+        <p class="text-neutral-600 text-sm mt-1">لما العملاء يبدأوا يطلبوا هتظهر هنا</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ EDIT MODAL ════ -->
+<div id="edov" onclick="closeEdit()" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm hidden"></div>
+<div id="edm" class="mbox gd rounded-3xl z-[101] hidden overflow-hidden">
+  <div class="flex items-center justify-between p-5 border-b border-white/10">
+    <h3 class="font-black">✏️ تعديل الصنف</h3>
+    <button onclick="closeEdit()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">✕</button>
+  </div>
+  <div class="p-5 overflow-y-auto max-h-[65vh] nsb space-y-4">
+    <input type="hidden" id="eid">
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">🖼️ رابط الصورة</label><input id="eimg" type="url" placeholder="https://..." class="w-full rounded-xl px-4 py-2.5 text-sm" oninput="pv('e')"><img id="eprev" class="prev hidden" alt=""></div>
+    <div class="grid grid-cols-[1fr,70px] gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📝 الاسم</label><input id="ename" type="text" placeholder="اسم الصنف" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">🏷️ شارة</label><input id="ebadge" type="text" placeholder="🔥" class="w-full rounded-xl px-4 py-2.5 text-sm text-center"></div>
+    </div>
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📋 الوصف</label><textarea id="edesc" rows="2" class="w-full rounded-xl px-4 py-2.5 text-sm resize-none"></textarea></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">💰 السعر</label><input id="eprice" type="number" min="0" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">💰 السعر L</label><input id="epricel" type="number" min="0" placeholder="اختياري" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📂 القسم</label>
+        <select id="ecat" class="w-full rounded-xl px-4 py-2.5 text-sm">
+          <option value="sandwich">🐔 ساندوتشات</option><option value="meat-sand">🥩 برجر</option>
+          <option value="rolls">🌯 رول</option><option value="crepe">🫔 كريب</option>
+          <option value="pizza">🍕 بيتزا</option><option value="pasta">🍝 مكرونة</option>
+          <option value="meals">🍗 وجبات</option><option value="fattah">🍚 فتة</option>
+          <option value="waffle">🧇 وافل</option><option value="sides">🍟 إضافات</option>
+        </select>
+      </div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📑 القسم الفرعي</label><input id="esec" type="text" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+    </div>
+    <div class="flex items-center justify-between glass rounded-xl px-4 py-3">
+      <div><p class="font-bold text-sm">الظهور للعميل</p><p class="text-neutral-500 text-xs">هل الصنف ظاهر في المنيو؟</p></div>
+      <div id="evis" class="tog on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+    </div>
+  </div>
+  <div class="p-5 border-t border-white/10 flex gap-3">
+    <button onclick="saveEdit()" class="flex-1 bg-gradient-to-r from-red-700 to-red-800 text-white font-black py-3 rounded-2xl hover:from-red-600 transition-all">حفظ ✓</button>
+    <button onclick="closeEdit()" class="px-5 glass text-neutral-400 hover:text-white rounded-2xl font-bold transition-all">إلغاء</button>
+  </div>
+</div>
+
+<!-- ════ ADD MODAL ════ -->
+<div id="adov" onclick="closeAdd()" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm hidden"></div>
+<div id="adm" class="mbox gd rounded-3xl z-[101] hidden overflow-hidden">
+  <div class="flex items-center justify-between p-5 border-b border-white/10">
+    <h3 class="font-black">➕ إضافة صنف</h3>
+    <button onclick="closeAdd()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">✕</button>
+  </div>
+  <div class="p-5 overflow-y-auto max-h-[65vh] nsb space-y-4">
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">🖼️ رابط الصورة</label><input id="aimg" type="url" placeholder="https://..." class="w-full rounded-xl px-4 py-2.5 text-sm" oninput="pv('a')"><img id="aprev" class="prev hidden" alt=""></div>
+    <div class="grid grid-cols-[1fr,70px] gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📝 الاسم</label><input id="aname" type="text" placeholder="اسم الصنف الجديد" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">🏷️ شارة</label><input id="abadge" type="text" placeholder="🔥" class="w-full rounded-xl px-4 py-2.5 text-sm text-center"></div>
+    </div>
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📋 الوصف</label><textarea id="adesc" rows="2" class="w-full rounded-xl px-4 py-2.5 text-sm resize-none"></textarea></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">💰 السعر</label><input id="aprice" type="number" min="0" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">💰 السعر L</label><input id="apricel" type="number" min="0" placeholder="اختياري" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📂 القسم</label>
+        <select id="acat" class="w-full rounded-xl px-4 py-2.5 text-sm">
+          <option value="sandwich">🐔 ساندوتشات</option><option value="meat-sand">🥩 برجر</option>
+          <option value="rolls">🌯 رول</option><option value="crepe">🫔 كريب</option>
+          <option value="pizza">🍕 بيتزا</option><option value="pasta">🍝 مكرونة</option>
+          <option value="meals">🍗 وجبات</option><option value="fattah">🍚 فتة</option>
+          <option value="waffle">🧇 وافل</option><option value="sides">🍟 إضافات</option>
+        </select>
+      </div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📑 القسم الفرعي</label><input id="asec" type="text" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+    </div>
+  </div>
+  <div class="p-5 border-t border-white/10 flex gap-3">
+    <button onclick="confirmAdd()" class="flex-1 bg-gradient-to-r from-green-700 to-green-800 text-white font-black py-3 rounded-2xl hover:from-green-600 transition-all">إضافة ✓</button>
+    <button onclick="closeAdd()" class="px-5 glass text-neutral-400 hover:text-white rounded-2xl font-bold transition-all">إلغاء</button>
+  </div>
+</div>
+
+<!-- ════ OFFER MODAL ════ -->
+<div id="ofov" onclick="closeOffer()" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm hidden"></div>
+<div id="ofm" class="mbox gd rounded-3xl z-[101] hidden overflow-hidden">
+  <div class="flex items-center justify-between p-5 border-b border-white/10">
+    <h3 class="font-black" id="ofm-title">🎉 إضافة عرض</h3>
+    <button onclick="closeOffer()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">✕</button>
+  </div>
+  <div class="p-5 nsb overflow-y-auto max-h-[65vh] space-y-4">
+    <input type="hidden" id="ofi">
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📝 عنوان العرض</label><input id="oft" type="text" placeholder="مثال: عرض اليوم 🔥" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">📋 وصف العرض</label><textarea id="ofd" rows="2" placeholder="مثال: برجر سماش + بطاطس + كلوسلو بـ 99 ج.م فقط!" class="w-full rounded-xl px-4 py-2.5 text-sm resize-none"></textarea></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">💰 السعر الأصلي</label><input id="ofop" type="number" placeholder="150" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+      <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">💰 سعر العرض</label><input id="ofnp" type="number" placeholder="99" class="w-full rounded-xl px-4 py-2.5 text-sm"></div>
+    </div>
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">🖼️ رابط الصورة (اختياري)</label><input id="ofimg" type="url" placeholder="https://..." class="w-full rounded-xl px-4 py-2.5 text-sm" oninput="pv('of')"><img id="ofprev" class="prev hidden" alt=""></div>
+    <div><label class="text-xs text-neutral-400 font-bold mb-1.5 block">🏷️ لون البانر</label>
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="selColor(this,'red')" class="color-btn w-8 h-8 rounded-full bg-red-700 ring-2 ring-white ring-offset-2 ring-offset-neutral-900" data-c="red"></button>
+        <button onclick="selColor(this,'orange')" class="color-btn w-8 h-8 rounded-full bg-orange-600" data-c="orange"></button>
+        <button onclick="selColor(this,'green')" class="color-btn w-8 h-8 rounded-full bg-green-700" data-c="green"></button>
+        <button onclick="selColor(this,'blue')" class="color-btn w-8 h-8 rounded-full bg-blue-700" data-c="blue"></button>
+        <button onclick="selColor(this,'purple')" class="color-btn w-8 h-8 rounded-full bg-purple-700" data-c="purple"></button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between glass rounded-xl px-4 py-3">
+      <div><p class="font-bold text-sm">تفعيل العرض</p><p class="text-neutral-500 text-xs">هل العرض ظاهر للعميل؟</p></div>
+      <div id="ofvis" class="tog on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+    </div>
+  </div>
+  <div class="p-5 border-t border-white/10 flex gap-3">
+    <button onclick="saveOffer()" class="flex-1 bg-gradient-to-r from-red-700 to-red-800 text-white font-black py-3 rounded-2xl hover:from-red-600 transition-all">حفظ ✓</button>
+    <button onclick="closeOffer()" class="px-5 glass text-neutral-400 hover:text-white rounded-2xl font-bold transition-all">إلغاء</button>
+  </div>
+</div>
+
+<!-- ════ SETTINGS ════ -->
+<div id="setov" onclick="closeSet()" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm hidden"></div>
+<div id="setm" class="mbox gd rounded-3xl z-[101] hidden">
+  <div class="flex items-center justify-between p-5 border-b border-white/10">
+    <h3 class="font-black">⚙️ الإعدادات</h3>
+    <button onclick="closeSet()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">✕</button>
+  </div>
+  <div class="p-5 space-y-4">
+    <div class="glass rounded-2xl p-4 space-y-3">
+      <p class="font-black text-sm">🔗 رابط Google Apps Script</p>
+      <input id="set-gas" type="url" placeholder="https://script.google.com/..." class="w-full rounded-xl px-4 py-2.5 text-xs">
+      <button onclick="updateGas()" class="w-full bg-blue-800/40 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition-all">تحديث الرابط</button>
+    </div>
+    <div class="glass rounded-2xl p-4 space-y-3">
+      <p class="font-black text-sm">🔑 تغيير كلمة المرور</p>
+      <input id="npass" type="password" placeholder="كلمة المرور الجديدة (6 أحرف+)" class="w-full rounded-xl px-4 py-2.5 text-sm">
+      <button onclick="chPass()" class="w-full bg-red-800/40 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition-all">تغيير</button>
+      <p id="pmsg" class="text-xs text-center hidden"></p>
+    </div>
+    <div class="glass rounded-2xl p-4 border border-red-900/30">
+      <p class="font-black text-sm text-red-400 mb-3">⚠️ منطقة الخطر</p>
+      <button onclick="resetDef()" class="w-full bg-white/5 hover:bg-yellow-700/20 text-yellow-400 font-bold py-2.5 rounded-xl text-sm border border-yellow-900/30 transition-all">↩️ استعادة البيانات الافتراضية</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-8 left-1/2 gd rounded-2xl px-5 py-3 text-sm font-bold text-white flex items-center gap-2 z-[500] pointer-events-none"
+     style="opacity:0;transform:translateX(-50%) translateY(16px);transition:all .3s">
+  <span id="tic">✓</span><span id="tmsg">تم</span>
+</div>
+
+<script>
+// ══ DEFAULTS ══
+const DEFAULT_MENU = [
+  {id:1,cat:'sandwich',section:'ساندوتشات فراخ',name:'فرايد أوريجينال',desc:'فرايد - تركي مدخن - سليز شيدر - صوص برجر',price:125,priceL:null,img:'https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80',badge:'🔥',visible:true},
+  {id:2,cat:'sandwich',section:'ساندوتشات فراخ',name:'فرايد رانش',desc:'فرايد - صوص رانش - موتزريلا - حلقات بصل',price:130,priceL:null,img:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=80',badge:null,visible:true},
+  {id:3,cat:'sandwich',section:'ساندوتشات فراخ',name:'زنجر',desc:'زنجر - صوص رانش - موتزريلا - حلقات بصل',price:130,priceL:null,img:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=500&q=80',badge:null,visible:true},
+  {id:4,cat:'sandwich',section:'ساندوتشات فراخ',name:'برجر فراخ',desc:'برجر فراخ - صوص برجر - تركي مدخن - شيدر',price:105,priceL:null,img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80',badge:null,visible:true},
+  {id:5,cat:'meat-sand',section:'برجر لحمة',name:'برجر سماش',desc:'لحم بقري - صوص باربيكيو - شيدر',price:120,priceL:null,img:'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=500&q=80',badge:'⭐',visible:true},
+  {id:6,cat:'meat-sand',section:'برجر لحمة',name:'برجر سموكي سماش',desc:'لحم - حلقات بصل - موتزريلا - باربيكيو',price:130,priceL:null,img:'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=500&q=80',badge:null,visible:true},
+  {id:7,cat:'meat-sand',section:'برجر لحمة',name:'برجر بيف',desc:'لحم - صوص برجر - شيدر - طماطم',price:120,priceL:null,img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500&q=80',badge:null,visible:true},
+  {id:8,cat:'meat-sand',section:'برجر لحمة',name:'برجر أوريجينال بيف',desc:'لحم - صوص برجر - بصل مكرمل - مشروم',price:135,priceL:null,img:'https://images.unsplash.com/photo-1550317138-10000687a72b?w=500&q=80',badge:null,visible:true},
+  {id:9,cat:'rolls',section:'رول تورتيلا',name:'رول ميكس جبن',desc:'ميكس جبن - خيار مخلل - خس',price:70,priceL:null,img:'https://images.unsplash.com/photo-1542574621-e088a4464f7e?w=500&q=80',badge:null,visible:true},
+  {id:10,cat:'rolls',section:'رول تورتيلا',name:'رول بطاطس',desc:'بطاطس - موتزريلا - خيار - خس',price:50,priceL:null,img:'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500&q=80',badge:null,visible:true},
+  {id:11,cat:'rolls',section:'رول تورتيلا',name:'رول كرسبي',desc:'كرسبي - موتزريلا - خيار - خس',price:100,priceL:null,img:'https://images.unsplash.com/photo-1625765774187-990fdff42b16?w=500&q=80',badge:null,visible:true},
+  {id:12,cat:'rolls',section:'رول تورتيلا',name:'رول كوردن بلو',desc:'بانيه فريش - موتزريلا - بسطرمة',price:105,priceL:null,img:'https://images.unsplash.com/photo-1561651823-34feb02250e4?w=500&q=80',badge:null,visible:true},
+  {id:13,cat:'crepe',section:'كريب فراخ',name:'كريب كرانشي',desc:'فراخ كرانشي - موتزريلا - صوص',price:110,priceL:null,img:'https://images.unsplash.com/photo-1519676867240-f03562e64548?w=500&q=80',badge:null,visible:true},
+  {id:14,cat:'crepe',section:'كريب فراخ',name:'كريب سوبر كرانشي',desc:'فراخ - فلوريا - صوص بلو',price:120,priceL:null,img:'https://images.unsplash.com/photo-1598103442097-8b74394b95c3?w=500&q=80',badge:'⭐',visible:true},
+  {id:15,cat:'crepe',section:'كريب فراخ',name:'كريب Storm',desc:'الكريب الأقوى بمقادير مذهلة',price:130,priceL:null,img:'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80',badge:'🌪️',visible:true},
+  {id:16,cat:'crepe',section:'كريب فراخ',name:'كريب Slice',desc:'الكريب الخاص بالطعم الأصلي',price:130,priceL:null,img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80',badge:'🏆',visible:true},
+  {id:17,cat:'crepe',section:'كريب لحوم',name:'كريب ميكس لحوم',desc:'سوسويس - رام - شانك - صوص',price:115,priceL:null,img:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=500&q=80',badge:'🥩',visible:true},
+  {id:18,cat:'pizza',section:'بيتزا جبن',name:'بيتزا مارجريتا',desc:'موتزريلا - صوص طماطم',price:120,priceL:140,img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80',badge:null,visible:true},
+  {id:19,cat:'pizza',section:'بيتزا فراخ',name:'بيتزا كرانشي',desc:'فراخ كرانشي - موتزريلا',price:150,priceL:170,img:'https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=500&q=80',badge:'🔥',visible:true},
+  {id:20,cat:'pizza',section:'بيتزا لحوم',name:'بيتزا Mix Royal',desc:'ميكس اسكندر - كاري - بسطرمة',price:140,priceL:160,img:'https://images.unsplash.com/photo-1548369937-47519962c11a?w=500&q=80',badge:'🌟',visible:true},
+  {id:21,cat:'pizza',section:'بيتزا Double',name:'بيتزا Double Melt',desc:'برجر - سوسويس - مسطرمة - مشروم',price:250,priceL:null,img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&q=80',badge:'💥',visible:true},
+  {id:22,cat:'pasta',section:'مكرونة',name:'الفريدو فراخ',desc:'فراخ - أوليت صوص - مشروم',price:76,priceL:null,img:'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80',badge:'⭐',visible:true},
+  {id:23,cat:'meals',section:'وجبات',name:'وجبة فرايد',desc:'4 قطع فرايد + رز + بطاطس + كلوسلو',price:160,priceL:null,img:'https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80',badge:null,visible:true},
+  {id:24,cat:'meals',section:'وجبات',name:'وجبة شيش',desc:'6 قطع شيش + رز + بطاطس + كلوسلو',price:150,priceL:null,img:'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=500&q=80',badge:null,visible:true},
+  {id:25,cat:'fattah',section:'فتة',name:'فتة ريزو',desc:'رز - كريمي - مدخن - مايونيز - عيش',price:115,priceL:null,img:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&q=80',badge:null,visible:true},
+  {id:26,cat:'waffle',section:'وافل',name:'وافل شيكولاتة بندق',desc:'وافل طازج بشيكولاتة البندق',price:60,priceL:null,img:'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=500&q=80',badge:'😍',visible:true},
+  {id:27,cat:'sides',section:'إضافات',name:'بطاطس فرايد',desc:'',price:65,priceL:null,img:'https://images.unsplash.com/photo-1585109649139-366815a0d713?w=500&q=80',badge:null,visible:true},
+  {id:28,cat:'sides',section:'إضافات',name:'بطاطس ميكس جبن',desc:'',price:50,priceL:null,img:'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=500&q=80',badge:null,visible:true},
+];
+
+const DEFAULT_SETTINGS = {
+  offers: [],
+  hours: {
+    enabled: false,
+    closedMsg: 'المطعم مغلق حالياً — هنفتح قريباً ❤️',
+    days: {
+      sat:{open:true,from:'10:00',to:'02:00',label:'السبت'},
+      sun:{open:true,from:'10:00',to:'02:00',label:'الأحد'},
+      mon:{open:true,from:'10:00',to:'02:00',label:'الاثنين'},
+      tue:{open:true,from:'10:00',to:'02:00',label:'الثلاثاء'},
+      wed:{open:true,from:'10:00',to:'02:00',label:'الأربعاء'},
+      thu:{open:true,from:'10:00',to:'02:00',label:'الخميس'},
+      fri:{open:true,from:'10:00',to:'02:00',label:'الجمعة'},
+    }
+  }
+};
+
+const COLOR_MAP = {
+  red:'from-red-700 to-red-900',orange:'from-orange-600 to-orange-800',
+  green:'from-green-700 to-green-900',blue:'from-blue-700 to-blue-900',
+  purple:'from-purple-700 to-purple-900'
+};
+const CAT_L = {sandwich:'🐔 ساندوتشات','meat-sand':'🥩 برجر',rolls:'🌯 رول',crepe:'🫔 كريب',pizza:'🍕 بيتزا',pasta:'🍝 مكرونة',meals:'🍗 وجبات',fattah:'🍚 فتة',waffle:'🧇 وافل',sides:'🍟 إضافات'};
+const CAT_C = {sandwich:'bg-orange-900/30 text-orange-400','meat-sand':'bg-red-900/30 text-red-400',rolls:'bg-yellow-900/30 text-yellow-400',crepe:'bg-amber-900/30 text-amber-400',pizza:'bg-rose-900/30 text-rose-400',pasta:'bg-green-900/30 text-green-400',meals:'bg-blue-900/30 text-blue-400',fattah:'bg-purple-900/30 text-purple-400',waffle:'bg-pink-900/30 text-pink-400',sides:'bg-teal-900/30 text-teal-400'};
+
+// ══ STATE ══
+const $=id=>document.getElementById(id);
+const GK='sliceGasUrl', PK='sliceAdminPass', DP=btoa('slice2026');
+let menuData=[], settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), viewsData={};
+let curTab='all', curPage='menu', unsaved=0, nextId=100, gasUrl='', selOfferColor='red';
+
+// ══ AUTH ══
+function getPass(){return localStorage.getItem(PK)||DP}
+function doLogin(){
+  const pass=$('pass-in').value, err=$('lerr');
+  if(btoa(pass)!==getPass()){err.textContent='❌ كلمة المرور غلط';err.classList.remove('hidden');$('pass-in').value='';return}
+  err.classList.add('hidden');
+  gasUrl='https://script.google.com/macros/s/AKfycbwsv_CKHpLlGbXDWAy2IFhNQHR58F49OAZc349dAu-itQQMyDNZfSVpLUGXr6lr6XpP/exec';
+  localStorage.setItem(GK,gasUrl);
+  $('lsc').style.display='none'; $('dash').style.display='';
+  $('set-gas').value=gasUrl;
+  initDash();
+}
+function doLogout(){if(unsaved>0&&!confirm('عندك تعديلات غير محفوظة. هتطلع؟'))return;$('dash').style.display='none';$('lsc').style.display='';$('pass-in').value=''}
+
+// ══ INIT ══
+function initDash(){
+  loadData();
+  // retry تلقائي بعد 10 ثواني لو مفيش بيانات
+  setTimeout(()=>{
+    if(menuData.length <= 28) loadData();
+  }, 10000);
+}
+
+// ══ SERVER ══
+function setConn(s){
+  const d=$('cdot'),l=$('clbl');
+  if(s==='ok'){d.style.background='#4ade80';l.textContent='متصل ✓';l.style.color='#4ade80'}
+  else if(s==='err'){d.style.background='#f87171';l.textContent='خطأ اتصال';l.style.color='#f87171'}
+  else{d.style.background='#facc15';l.textContent='جاري التحميل...';l.style.color='#facc15'}
+}
+
+function loadData(){
+  setConn('loading');
+  const cb = 'adminCb' + Date.now();
+  const timeout = setTimeout(()=>{
+    delete window[cb];
+    setConn('err');
+    menuData = JSON.parse(JSON.stringify(DEFAULT_MENU));
+    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    viewsData = {};
+    nextId = 100;
+    renderAll();
+    toast('⚠️ تعذر الاتصال — بيانات افتراضية','#f59e0b');
+  }, 15000);
+  window[cb] = function(d){
+    clearTimeout(timeout);
+    delete window[cb];
+    menuData = Array.isArray(d.menu)&&d.menu.length ? d.menu : JSON.parse(JSON.stringify(DEFAULT_MENU));
+    settings = d.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    viewsData = d.views || {};
+    nextId = Math.max(...menuData.map(i=>i.id),99)+1;
+    unsaved = 0;
+    setConn('ok');
+    renderAll();
+    toast('✅ تم التحميل ('+menuData.length+' صنف)');
+  };
+  const s = document.createElement('script');
+  s.onerror = ()=>{
+    clearTimeout(timeout);
+    delete window[cb];
+    setConn('err');
+    menuData = JSON.parse(JSON.stringify(DEFAULT_MENU));
+    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    viewsData = {};
+    nextId = 100;
+    renderAll();
+    toast('⚠️ تعذر الاتصال — بيانات افتراضية','#f59e0b');
+  };
+  s.src = 'https://script.google.com/macros/s/AKfycbwsv_CKHpLlGbXDWAy2IFhNQHR58F49OAZc349dAu-itQQMyDNZfSVpLUGXr6lr6XpP/exec?callback='+cb+'&t='+Date.now();
+  document.head.appendChild(s);
+}
+
+async function saveAll(){
+  const btn=$('sbtn');
+  btn.innerHTML='<span class="sp inline-block">⏳</span> جاري الحفظ...';
+  btn.disabled=true; setConn('loading');
+  try{
+    const payload=JSON.stringify({key:'slice2026',type:'all',menu:menuData,settings,views:viewsData});
+    const r=await fetch('https://script.google.com/macros/s/AKfycbwsv_CKHpLlGbXDWAy2IFhNQHR58F49OAZc349dAu-itQQMyDNZfSVpLUGXr6lr6XpP/exec',{method:'POST',body:payload,redirect:'follow'});
+    const res=await r.json();
+    if(res.error) throw new Error(res.error);
+    unsaved=0; renderStats(); setConn('ok');
+    $('sstatus').textContent='✅ محفوظ'; $('sstatus').style.color='#4ade80';
+    toast('✅ تم الحفظ على السيرفر!');
+    setTimeout(()=>$('sstatus').textContent='',3000);
+  }catch(e){setConn('err');toast('❌ فشل الحفظ — '+e.message,'#f87171')}
+  finally{btn.innerHTML='💾 حفظ';btn.disabled=false}
+}
+
+function markChanged(){unsaved++;renderStats();$('sstatus').textContent='● تعديلات غير محفوظة';$('sstatus').style.color='#f87171'}
+
+// ══ RENDER ALL ══
+function renderAll(){renderStats();renderItems();renderOffers();renderHours();renderViews()}
+
+function renderStats(){
+  const vis=menuData.filter(i=>i.visible).length;
+  const totalV=Object.values(viewsData).reduce((s,v)=>s+v,0);
+  $('st1').textContent=menuData.length;
+  $('st2').textContent=vis;
+  $('st3').textContent=unsaved;
+  $('st4').textContent=totalV;
+}
+
+// ══ PAGE SWITCH ══
+function setPage(p){
+  curPage=p;
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('act'));
+  $('ptab-'+p).classList.add('act');
+  ['menu','offers','hours','views'].forEach(pg=>$('pg-'+pg).style.display=pg===p?'':'none');
+}
+
+// ══ MENU TAB ══
+function setTab(t){
+  curTab=t;
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('act'));
+  $('tab-'+t).classList.add('act');
+  renderItems();
+}
+
+function renderItems(){
+  const q=($('srch').value||'').trim().toLowerCase();
+  const f=menuData.filter(i=>{
+    const mc=curTab==='all'||i.cat===curTab;
+    const mq=!q||i.name.toLowerCase().includes(q)||(i.desc||'').toLowerCase().includes(q);
+    return mc&&mq;
+  });
+  const c=$('items-c'),ni=$('no-items');
+  if(!f.length){c.innerHTML='';ni.classList.remove('hidden');return}
+  ni.classList.add('hidden');
+  c.innerHTML=f.map(item=>`
+    <div class="row bg-neutral-900/60 rounded-2xl p-3 flex items-center gap-3 ani">
+      <div class="relative flex-shrink-0">
+        <img src="${item.img||''}" class="thumb" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22><rect width=%2250%22 height=%2250%22 fill=%22%231a1a1a%22/></svg>'">
+        ${item.badge?`<span class="absolute -top-1 -right-1 text-sm">${item.badge}</span>`:''}
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-black text-sm text-white">${item.name}</span>
+          <span class="cb ${CAT_C[item.cat]||''}">${CAT_L[item.cat]||item.cat}</span>
+          ${!item.visible?'<span class="cb bg-red-950 text-red-500">مخفي</span>':''}
+          ${viewsData[item.name]?`<span class="cb bg-blue-950 text-blue-400">👁 ${viewsData[item.name]}</span>`:''}
+        </div>
+        <p class="text-neutral-500 text-xs mt-0.5 truncate max-w-[240px]">${item.desc||'—'}</p>
+        <span class="text-red-400 font-black text-sm">${item.price} ج.م${item.priceL?` / ${item.priceL} ج.م (L)`:''}</span>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <input type="number" value="${item.price}" min="0" class="w-16 rounded-lg px-2 py-1.5 text-xs text-center" title="تغيير سريع" onchange="quickP(${item.id},this.value)">
+        <div class="tog ${item.visible?'on':'off'}" onclick="togVis(${item.id})"></div>
+        <button onclick="openEdit(${item.id})" class="w-8 h-8 rounded-xl bg-blue-900/30 hover:bg-blue-700/40 text-blue-400 flex items-center justify-center text-sm">✏️</button>
+        <button onclick="delItem(${item.id})" class="w-8 h-8 rounded-xl bg-red-900/20 hover:bg-red-700/30 text-red-500 flex items-center justify-center text-sm">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══ ITEM ACTIONS ══
+const getItem=id=>menuData.find(i=>i.id===+id);
+function togVis(id){const it=getItem(id);if(!it)return;it.visible=!it.visible;markChanged();renderItems()}
+function quickP(id,v){const it=getItem(id);if(!it||!v||isNaN(v))return;it.price=+v;markChanged()}
+function delItem(id){const it=getItem(id);if(!it||!confirm(`هتحذف "${it.name}"؟`))return;menuData=menuData.filter(i=>i.id!==+id);markChanged();renderItems();toast('🗑️ تم الحذف')}
+
+// ══ EDIT ══
+function openEdit(id){
+  const it=getItem(id);if(!it)return;
+  $('eid').value=it.id; $('ename').value=it.name; $('edesc').value=it.desc||'';
+  $('eprice').value=it.price; $('epricel').value=it.priceL||''; $('eimg').value=it.img||'';
+  $('ebadge').value=it.badge||''; $('ecat').value=it.cat; $('esec').value=it.section||'';
+  const v=$('evis'); v.className='tog '+(it.visible?'on':'off');
+  const p=$('eprev'); if(it.img){p.src=it.img;p.classList.remove('hidden')}else p.classList.add('hidden');
+  $('edov').classList.remove('hidden'); $('edm').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeEdit(){$('edov').classList.add('hidden');$('edm').classList.add('hidden');document.body.style.overflow=''}
+function saveEdit(){
+  const id=+$('eid').value, it=getItem(id);
+  const name=$('ename').value.trim(), price=+$('eprice').value;
+  if(!name){toast('⚠️ لازم تكتب الاسم','#f59e0b');return}
+  if(!price){toast('⚠️ لازم تكتب السعر','#f59e0b');return}
+  it.name=name;it.desc=$('edesc').value.trim();it.price=price;
+  it.priceL=+$('epricel').value||null;it.img=$('eimg').value.trim();
+  it.badge=$('ebadge').value.trim()||null;it.cat=$('ecat').value;
+  it.section=$('esec').value.trim();it.visible=$('evis').classList.contains('on');
+  markChanged();closeEdit();renderItems();toast('✅ تم التعديل');
+}
+
+// ══ ADD ══
+function openAdd(){
+  ['aimg','aname','adesc','aprice','apricel','abadge','asec'].forEach(id=>$(id).value='');
+  $('aprev').classList.add('hidden');$('acat').value='sandwich';
+  $('adov').classList.remove('hidden');$('adm').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeAdd(){$('adov').classList.add('hidden');$('adm').classList.add('hidden');document.body.style.overflow=''}
+function confirmAdd(){
+  const name=$('aname').value.trim(), price=+$('aprice').value;
+  if(!name){toast('⚠️ لازم تكتب الاسم','#f59e0b');return}
+  if(!price){toast('⚠️ لازم تكتب السعر','#f59e0b');return}
+  menuData.push({id:nextId++,cat:$('acat').value,section:$('asec').value.trim()||CAT_L[$('acat').value]||'',
+    name,price,priceL:+$('apricel').value||null,desc:$('adesc').value.trim(),
+    img:$('aimg').value.trim(),badge:$('abadge').value.trim()||null,visible:true});
+  markChanged();closeAdd();setTab($('acat').value);toast('✅ تمت الإضافة: '+name);
+}
+
+// ══ OFFERS ══
+function renderOffers(){
+  const of=settings.offers||[];
+  const c=$('offers-c'),no=$('no-offers');
+  if(!of.length){c.innerHTML='';no.style.display='';return}
+  no.style.display='none';
+  c.innerHTML=of.map((o,i)=>`
+    <div class="offer-card bg-gradient-to-r ${COLOR_MAP[o.color]||COLOR_MAP.red} bg-opacity-20 rounded-2xl p-4 flex items-start gap-4">
+      ${o.img?`<img src="${o.img}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0" onerror="this.style.display='none'">`:''}
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="font-black text-white">${o.title}</span>
+          ${!o.visible?'<span class="cb bg-neutral-800 text-neutral-500">مخفي</span>':'<span class="cb bg-green-900/40 text-green-400">نشط</span>'}
+        </div>
+        <p class="text-neutral-300 text-xs mb-2">${o.desc||''}</p>
+        ${o.oldPrice&&o.newPrice?`<div class="flex items-center gap-2"><span class="text-neutral-400 text-xs line-through">${o.oldPrice} ج.م</span><span class="text-white font-black">${o.newPrice} ج.م</span><span class="bg-red-700 text-white text-[9px] font-black px-2 py-0.5 rounded-full">-${Math.round((1-o.newPrice/o.oldPrice)*100)}%</span></div>`:''}
+      </div>
+      <div class="flex gap-2 flex-shrink-0">
+        <button onclick="editOffer(${i})" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✏️</button>
+        <button onclick="delOffer(${i})" class="w-8 h-8 rounded-xl bg-red-900/30 hover:bg-red-700/40 text-red-400 flex items-center justify-center text-sm">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function addOffer(){
+  $('ofm-title').textContent='🎉 إضافة عرض';
+  ['oft','ofd','ofimg'].forEach(id=>$(id).value='');
+  ['ofop','ofnp'].forEach(id=>$(id).value='');
+  $('ofprev').classList.add('hidden');
+  $('ofi').value='';
+  $('ofvis').className='tog on';
+  selColor(document.querySelector('[data-c="red"]'),'red');
+  $('ofov').classList.remove('hidden');$('ofm').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function editOffer(i){
+  const o=settings.offers[i];
+  $('ofm-title').textContent='✏️ تعديل العرض';
+  $('ofi').value=i; $('oft').value=o.title||''; $('ofd').value=o.desc||'';
+  $('ofop').value=o.oldPrice||''; $('ofnp').value=o.newPrice||'';
+  $('ofimg').value=o.img||'';
+  $('ofvis').className='tog '+(o.visible?'on':'off');
+  const p=$('ofprev'); if(o.img){p.src=o.img;p.classList.remove('hidden')}else p.classList.add('hidden');
+  selColor(document.querySelector(`[data-c="${o.color||'red'}"]`),o.color||'red');
+  $('ofov').classList.remove('hidden');$('ofm').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeOffer(){$('ofov').classList.add('hidden');$('ofm').classList.add('hidden');document.body.style.overflow=''}
+function selColor(btn,c){
+  selOfferColor=c;
+  document.querySelectorAll('.color-btn').forEach(b=>{b.style.outline='none';b.style.outlineOffset='0'});
+  btn.style.outline='2px solid white'; btn.style.outlineOffset='2px';
+}
+function saveOffer(){
+  const title=$('oft').value.trim();
+  if(!title){toast('⚠️ لازم تكتب عنوان العرض','#f59e0b');return}
+  const obj={title,desc:$('ofd').value.trim(),oldPrice:+$('ofop').value||null,
+    newPrice:+$('ofnp').value||null,img:$('ofimg').value.trim(),
+    color:selOfferColor,visible:$('ofvis').classList.contains('on')};
+  const idx=$('ofi').value;
+  if(idx!=='') settings.offers[+idx]=obj;
+  else settings.offers.push(obj);
+  markChanged();closeOffer();renderOffers();toast('✅ تم حفظ العرض');
+}
+function delOffer(i){if(!confirm('هتحذف العرض ده؟'))return;settings.offers.splice(i,1);markChanged();renderOffers();toast('🗑️ تم الحذف')}
+
+// ══ HOURS ══
+const DAY_KEYS=['sat','sun','mon','tue','wed','thu','fri'];
+
+function toggleHoursEnabled(){
+  const tog=$('hours-enabled-tog');
+  settings.hours.enabled=!settings.hours.enabled;
+  tog.className='tog '+(settings.hours.enabled?'on':'off');
+  markChanged();
+}
+
+function renderHours(){
+  const h=settings.hours;
+  $('hours-enabled-tog').className='tog '+(h.enabled?'on':'off');
+  $('closed-msg').value=h.closedMsg||'';
+  const c=$('days-c');
+  c.innerHTML=DAY_KEYS.map(k=>{
+    const d=h.days[k]||{open:true,from:'10:00',to:'02:00',label:k};
+    return `
+    <div class="day-row bg-neutral-900/50 rounded-xl p-3 flex items-center gap-3 flex-wrap">
+      <div class="tog ${d.open?'on':'off'}" onclick="togDay('${k}')"></div>
+      <span class="font-bold text-sm w-20">${d.label}</span>
+      <div class="flex items-center gap-2 flex-1">
+        <span class="text-neutral-500 text-xs">من</span>
+        <input type="time" value="${d.from}" class="rounded-lg px-3 py-1.5 text-sm w-28" onchange="updateDay('${k}','from',this.value)">
+        <span class="text-neutral-500 text-xs">إلى</span>
+        <input type="time" value="${d.to}" class="rounded-lg px-3 py-1.5 text-sm w-28" onchange="updateDay('${k}','to',this.value)">
+      </div>
+      <span class="text-xs ${d.open?'text-green-400':'text-red-400'} font-bold">${d.open?'مفتوح':'مغلق'}</span>
+    </div>`;
+  }).join('');
+}
+
+function togDay(k){
+  settings.hours.days[k].open=!settings.hours.days[k].open;
+  markChanged();renderHours();
+}
+function updateDay(k,field,val){
+  settings.hours.days[k][field]=val;
+  markChanged();
+}
+function updateClosedMsg(){
+  settings.hours.closedMsg=$('closed-msg').value;
+  markChanged();
+}
+$('closed-msg').addEventListener('change',updateClosedMsg);
+
+// ══ VIEWS ══
+function renderViews(){
+  const sorted=Object.entries(viewsData).sort((a,b)=>b[1]-a[1]);
+  const maxV=sorted.length?sorted[0][1]:1;
+  const c=$('views-c'),nv=$('no-views');
+  if(!sorted.length){c.innerHTML='';nv.classList.remove('hidden');return}
+  nv.classList.add('hidden');
+  c.innerHTML=sorted.map(([name,count],i)=>`
+    <div class="glass rounded-xl p-4 ani" style="animation-delay:${i*.03}s">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-neutral-500 text-sm font-bold w-5">${i+1}</span>
+          <span class="font-black text-sm text-white">${name}</span>
+        </div>
+        <span class="text-blue-400 font-black text-sm">${count} 👁</span>
+      </div>
+      <div class="bg-neutral-800 rounded-full h-1.5">
+        <div class="vbar" style="width:${Math.round((count/maxV)*100)}%"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ══ SETTINGS ══
+function showSet(){$('set-gas').value=gasUrl;$('setov').classList.remove('hidden');$('setm').classList.remove('hidden');document.body.style.overflow='hidden'}
+function closeSet(){$('setov').classList.add('hidden');$('setm').classList.add('hidden');document.body.style.overflow=''}
+function updateGas(){const u=$('set-gas').value.trim();if(!u){toast('⚠️ حط الرابط الصح','#f59e0b');return}gasUrl=u;localStorage.setItem(GK,u);closeSet();toast('✅ تم تحديث الرابط');loadData()}
+function chPass(){const n=$('npass').value,m=$('pmsg');if(n.length<6){m.textContent='❌ لازم 6 أحرف';m.style.color='#f87171';m.classList.remove('hidden');return}localStorage.setItem(PK,btoa(n));m.textContent='✅ تم التغيير';m.style.color='#4ade80';m.classList.remove('hidden');$('npass').value='';setTimeout(()=>m.classList.add('hidden'),3000)}
+function resetDef(){if(!confirm('هترجع لكل البيانات الأصلية؟'))return;menuData=JSON.parse(JSON.stringify(DEFAULT_MENU));settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));nextId=100;markChanged();closeSet();renderAll();toast('↩️ تم الاستعادة — اضغط حفظ')}
+
+// ══ IMG PREVIEW ══
+function pv(p){const u=$(p+'img').value.trim(),pr=$(p+'prev');if(u){pr.src=u;pr.classList.remove('hidden')}else pr.classList.add('hidden')}
+
+// ══ TOAST ══
+function toast(msg,color){
+  const el=$('toast');$('tmsg').textContent=msg;$('tic').style.color=color||'#4ade80';
+  el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(16px)'},2500);
+}
+
+// ══ KEYBOARD ══
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='s'){e.preventDefault();if($('dash').style.display!=='none')saveAll()}
+  if(e.key==='Escape'){closeEdit();closeAdd();closeSet();closeOffer()}
+});
+
+// Pre-fill
+const sv=localStorage.getItem(GK);
+if(sv)$('gas-in').value=sv;
+</script>
+</body>
+</html>
